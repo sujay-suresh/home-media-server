@@ -11,18 +11,18 @@
 <body>
   <header class="top">
     <img class="pixel" src="logo.png" alt="" width="40" height="40">
-    <div>
-      <h1>Home Media Server setup</h1>
-      <p>Films and series on your TV, from this PC. Not an official product of any of the apps below.</p>
-    </div>
-    <a class="help" href="/docs/help.md" target="_blank">Help</a>
+    <h1>Home Media Server setup</h1>
+    <a class="help" href="https://github.com/sujay-suresh/home-media-server/blob/main/docs/help.md" target="_blank" rel="noopener">Help</a>
   </header>
 
   <section class="pipeline" aria-labelledby="pipeline-title">
     <h2 id="pipeline-title">How it fits together</h2>
     <p class="hint" id="pipeline-hint">Click any app to visit its official site.</p>
     <ol class="flow" id="flow"></ol>
-    <p class="docker-note"><img class="pixel" src="logos/docker.png" alt="" width="20" height="20"> Seerr, Bazarr and FlareSolverr run inside&nbsp;<a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop</a></p>
+    <div class="helpers">
+      <span class="helpers-title">Also installed, working in the background</span>
+      <ul class="helper-list" id="helpers"></ul>
+    </div>
   </section>
 
   <ol class="steps" id="steps">
@@ -32,16 +32,16 @@
       <div class="step-body">
         <p>Sort these out first so setup runs straight through. Tick each one as you go.</p>
         <ul class="prep">
-          <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password</strong></label>
-            <p>One login for every app: the TV app, requests and downloads. Use 8 or more characters and write it down.</p></li>
+          <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password for your media apps</strong></label>
+            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters and write it down.</p></li>
           <li><label><input type="checkbox" data-prep="space"> <strong>Make room</strong></label>
             <p>About 20 GB for the apps, plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB.</p></li>
           <li><label><input type="checkbox" data-prep="tv"> <strong>Check your TV has the Jellyfin app</strong></label>
-            <p>Free on Android TV, Google TV, Fire TV, LG and Roku. If your TV has none, a Fire TV Stick or Chromecast with Google TV works. <a href="https://jellyfin.org/downloads/clients" target="_blank" rel="noopener">Find your TV</a></p></li>
+            <p>Search for Jellyfin in your TV's app store. It's free on Samsung (2021 or newer), LG, Android TV, Google TV, Fire TV and Roku. Older TVs can use a Fire TV Stick or Chromecast with Google TV instead. <a href="https://jellyfin.org/downloads/clients" target="_blank" rel="noopener">See every TV it works on</a></p></li>
           <li><label><input type="checkbox" data-prep="subs"> <strong>Make a free OpenSubtitles.com account</strong> <span class="tag">Optional</span></label>
             <p>Finds more subtitles. Accounts from the old opensubtitles.org need a new password set on opensubtitles.com. <a href="https://www.opensubtitles.com/en/users/sign_up" target="_blank" rel="noopener">Create an account</a></p></li>
           <li><label><input type="checkbox" data-prep="vpn"> <strong>Set up a VPN</strong> <span class="tag">Optional</span></label>
-            <p>Hides your downloads from your internet provider. You can do this later. <a href="/docs/vpn.md" target="_blank">VPN guide</a></p></li>
+            <p>Hides your downloads from your internet provider. You can do this later. <a href="https://github.com/sujay-suresh/home-media-server/blob/main/docs/vpn.md" target="_blank" rel="noopener">VPN guide</a></p></li>
         </ul>
         <div class="buttons"><button class="primary" id="ready-done" type="button">I'm ready</button></div>
       </div>
@@ -53,11 +53,11 @@
       <form class="step-body" id="details" novalidate>
         <p>Saved on this PC only, in a private file next to the setup.</p>
         <div class="fields">
-          <label class="wide">Folder for films and series
+          <label class="wide">Folder for films and series<span class="hint">Starts as the Videos folder of whoever is signed in to this PC. Setup makes Movies, TV Shows and Downloads inside it.</span>
             <span class="row"><input id="MEDIA_DIR" type="text" spellcheck="false"><button type="button" id="browse">Browse</button></span>
             <span class="hint" id="space"></span>
           </label>
-          <label>Username<input id="ADMIN_USER" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>Username for your media apps<span class="hint">For Jellyfin on the TV, Seerr and the rest. Not your Windows login.</span><input id="ADMIN_USER" type="text" autocomplete="off" spellcheck="false"></label>
           <label>Subtitle language
             <select id="SUBTITLE_LANGUAGE">
               <option value="en">English</option><option value="fr">French</option><option value="de">German</option>
@@ -68,7 +68,7 @@
               <option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option>
             </select>
           </label>
-          <label>Password<input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>Password for your media apps<span class="hint">8 or more characters. Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
           <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
           <label>OpenSubtitles.com username <span class="tag">Optional</span><input id="OPENSUBTITLES_USER" type="text" autocomplete="off" spellcheck="false"></label>
           <label>OpenSubtitles.com password<input id="OPENSUBTITLES_PASSWORD" type="password" autocomplete="off"></label>
@@ -84,10 +84,18 @@
     <li class="step" data-step="install">
       <button class="step-head" type="button"><span class="num">3</span><span class="title">Install</span><span class="summary"></span></button>
       <div class="step-body">
-        <p id="install-text">Installs the apps from their official sources and connects them. Takes 10 to 20 minutes. Windows will ask for permission: click <strong>Yes</strong>.</p>
+        <div id="install-text">
+          <p>You don't need to download or install anything yourself. This button does it all:</p>
+          <ol class="what-happens">
+            <li>Windows asks if PowerShell can make changes. Click <strong>Yes</strong>.</li>
+            <li>PowerShell runs the setup script (<code>install.ps1</code>) out of sight. It downloads Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from their official sources and installs them.</li>
+            <li>It signs each app in with your login, links them together and sets up subtitles. The apps above light up as each one is done.</li>
+          </ol>
+          <p>Takes 10 to 20 minutes. Keep this page open and the PC plugged in.</p>
+        </div>
         <div class="message" id="install-message" hidden></div>
         <p class="now" id="now" hidden><span class="blink" aria-hidden="true"></span><span id="now-text"></span></p>
-        <div class="buttons"><button class="primary" id="install" type="button">Install</button></div>
+        <div class="buttons"><button class="primary" id="install" type="button">Download and install everything</button></div>
         <details class="log"><summary>Show details</summary><pre id="log"></pre></details>
       </div>
     </li>
@@ -128,6 +136,8 @@
       </div>
     </li>
   </ol>
+
+  <footer class="foot">This is not an official product of Jellyfin or any of the other apps shown here. Each logo belongs to its owner and links to its official site.</footer>
 
   <script src="app.js"></script>
 </body>

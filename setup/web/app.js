@@ -18,27 +18,35 @@ const OFFICIAL = {
   jellyfin: 'https://jellyfin.org/', seerr: 'https://github.com/seerr-team/seerr', sonarr: 'https://sonarr.tv/',
   radarr: 'https://radarr.video/', prowlarr: 'https://prowlarr.com/', qbittorrent: 'https://www.qbittorrent.org/',
   bazarr: 'https://www.bazarr.media/', flaresolverr: 'https://github.com/FlareSolverr/FlareSolverr',
+  docker: 'https://www.docker.com/products/docker-desktop/',
 };
 const LOCAL = {
   jellyfin: 'http://localhost:8096', seerr: 'http://localhost:5055', sonarr: 'http://localhost:8989', radarr: 'http://localhost:7878',
   prowlarr: 'http://localhost:9696', qbittorrent: 'http://localhost:8080', bazarr: 'http://localhost:6767',
 };
 
-// Left to right: how a request travels to the TV. Inner arrays share a column.
+// Left to right: how one request travels to the TV. A column with two apps is a fork: series go
+// one way, films the other, and both carry on to the same next step.
 const FLOW = [
   { id: 'phone', name: 'You', what: 'Ask for a film or series', img: 'phone.png' },
-  { id: 'seerr', name: 'Seerr', what: 'Takes requests' },
-  [{ id: 'sonarr', name: 'Sonarr', what: 'Finds series' }, { id: 'radarr', name: 'Radarr', what: 'Finds films' }],
-  [{ id: 'prowlarr', name: 'Prowlarr', what: 'Search sites' }, { id: 'flaresolverr', name: 'FlareSolverr', what: 'Browser checks', small: true }],
-  { id: 'qbittorrent', name: 'qBittorrent', what: 'Downloads' },
-  { id: 'bazarr', name: 'Bazarr', what: 'Subtitles' },
-  { id: 'jellyfin', name: 'Jellyfin', what: 'Your library' },
-  { id: 'tv', name: 'Your TV', what: 'Watch', img: 'tv.png' },
+  { id: 'seerr', name: 'Seerr', what: 'Takes your request' },
+  [{ id: 'sonarr', name: 'Sonarr', what: 'Series' }, { id: 'radarr', name: 'Radarr', what: 'Films' }],
+  { id: 'prowlarr', name: 'Prowlarr', what: 'Searches the sites' },
+  { id: 'qbittorrent', name: 'qBittorrent', what: 'Downloads the video file to this PC' },
+  { id: 'bazarr', name: 'Bazarr', what: 'Adds subtitles' },
+  { id: 'jellyfin', name: 'Jellyfin', what: 'Puts it in your library' },
+  { id: 'tv', name: 'Your TV', what: 'Plays it', img: 'tv.png' },
+];
+
+// Apps that support the ones above rather than handle the film or series themselves.
+const HELPERS = [
+  { id: 'flaresolverr', name: 'FlareSolverr', what: 'Gets Prowlarr past sites that check for a browser' },
+  { id: 'docker', name: 'Docker Desktop', what: 'Runs Seerr, Bazarr and FlareSolverr' },
 ];
 
 // Each install step, matched by the start of the name install.ps1 prints, and the apps it works on.
 const TASKS = [
-  { match: 'Installing apps', label: 'Installing the apps', apps: ['jellyfin', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent'] },
+  { match: 'Installing apps', label: 'Installing the apps', apps: ['jellyfin', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'docker'] },
   { match: 'Creating folders', label: 'Making your Movies, TV Shows and Downloads folders', apps: [] },
   { match: 'Setting up qBittorrent', label: 'Setting up downloads', apps: ['qbittorrent'] },
   { match: 'Starting Sonarr', label: 'Starting the film and series finders', apps: ['sonarr', 'radarr', 'prowlarr'] },
@@ -77,7 +85,8 @@ function buildFlow() {
     const li = document.createElement('li');
     const items = Array.isArray(column) ? column : [column];
     const holder = items.length > 1 ? Object.assign(document.createElement('div'), { className: 'stack' }) : li;
-    for (const item of items) {
+    items.forEach((item, n) => {
+      if (n > 0) holder.append(Object.assign(document.createElement('span'), { className: 'or', textContent: 'or' }));
       const node = document.createElement(OFFICIAL[item.id] ? 'a' : 'div');
       node.className = `node waiting${item.small ? ' small' : ''}${item.img ? ' end' : ''}`;
       node.dataset.app = item.id;
@@ -90,9 +99,25 @@ function buildFlow() {
       const what = Object.assign(document.createElement('span'), { className: 'what', textContent: item.what });
       node.append(tile, name, what);
       holder.append(node);
-    }
+    });
     if (holder !== li) li.append(holder);
     list.append(li);
+  }
+
+  for (const item of HELPERS) {
+    const li = document.createElement('li');
+    const node = Object.assign(document.createElement('a'), { className: 'node helper waiting', target: '_blank', rel: 'noopener' });
+    node.dataset.app = item.id;
+    const tile = Object.assign(document.createElement('span'), { className: 'tile' });
+    tile.append(Object.assign(document.createElement('img'), { src: `logos/${item.id}.png`, alt: '' }));
+    const text = Object.assign(document.createElement('span'), { className: 'helper-text' });
+    text.append(
+      Object.assign(document.createElement('span'), { className: 'name', textContent: item.name }),
+      Object.assign(document.createElement('span'), { className: 'what', textContent: item.what }),
+    );
+    node.append(tile, text);
+    li.append(node);
+    $('#helpers').append(li);
   }
 }
 
@@ -177,6 +202,9 @@ function drawSteps() {
     li.querySelector('.step-head').disabled = i > at || busy || (i < at && at > STEPS.indexOf('install'));
   }
 
+  // A finished "Get ready" shows every item ticked.
+  if (at > 0) for (const box of $$('[data-prep]')) box.checked = true;
+
   const a = info.answers;
   $('[data-step="ready"] .summary').textContent = at > 0 ? 'Ready' : '';
   $('[data-step="details"] .summary').textContent = a.ADMIN_USER ? `${a.ADMIN_USER}, saving to ${a.MEDIA_DIR}` : '';
@@ -196,6 +224,8 @@ function setupPrep() {
     });
   }
   $('#ready-done').addEventListener('click', () => {
+    for (const box of $$('[data-prep]')) { box.checked = true; ticked[box.dataset.prep] = true; }
+    localStorage.setItem('prep', JSON.stringify(ticked));
     localStorage.setItem('ready', 'yes');
     openStep = 'details';
     redraw();
@@ -286,7 +316,7 @@ function drawInstall() {
     $('#install').textContent = 'Carry on';
     setMessage('', 'Setup was closed before it finished. Carry on from where it stopped: anything already done is kept.');
   } else {
-    $('#install').textContent = 'Install';
+    $('#install').textContent = 'Download and install everything';
     setMessage('', '');
   }
 }

@@ -1,4 +1,4 @@
-/* Home Media Server setup page. Calm and readable; pixel touches on logos, numbers and headings only. */
+/* Home Media Server setup page. One pixel typeface throughout, to match the pixel logos and icons. */
 
 @font-face {
   font-family: "Pixelify Sans";
@@ -18,7 +18,7 @@
   --ok: #3C8D5E;
   --bad: #B5462F;
   --pixel: "Pixelify Sans", "Segoe UI", sans-serif;
-  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --text: var(--pixel);
 }
 
 * { box-sizing: border-box; }
@@ -31,7 +31,8 @@ body {
   padding: 24px 28px 48px;
   background: var(--page);
   color: var(--ink);
-  font: 15px/1.55 var(--text);
+  font: 16px/1.55 var(--text);
+  letter-spacing: 0.01em;
 }
 
 img.pixel, .flow img { image-rendering: pixelated; }
@@ -57,7 +58,6 @@ h2 { font-size: 19px; }
 /* Header */
 
 .top { display: flex; align-items: center; gap: 14px; }
-.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 .top .help { margin-left: auto; font-weight: 600; }
 
 /* Pipeline */
@@ -91,14 +91,16 @@ h2 { font-size: 19px; }
   flex: none;
 }
 
-.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack { display: flex; align-items: flex-start; gap: 2px; padding: 0 4px; border: 2px dashed var(--line); }
+.stack .node { width: 64px; }
+.or { align-self: center; margin-top: -24px; font-size: 13px; color: var(--muted); }
 
 .node {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 92px;
+  width: 86px;
   text-decoration: none;
   color: var(--ink);
 }
@@ -140,7 +142,28 @@ a.node:focus-visible .tile { outline: 3px solid var(--amber); outline-offset: 2p
 
 @keyframes bob { to { transform: translateY(-3px); } }
 
-.docker-note { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.helpers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--line);
+}
+
+.helpers-title { font-size: 14px; color: var(--muted); }
+.helper-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.node.helper { flex-direction: row; gap: 10px; width: auto; }
+.node.helper .tile { width: 40px; height: 40px; flex: none; }
+.node.helper img { width: 28px; height: 28px; }
+.node.helper .tile::after { right: -6px; top: -6px; width: 16px; height: 16px; background-size: 16px; }
+.helper-text { display: flex; flex-direction: column; }
+.node.helper .name, .node.helper .what { text-align: left; }
+
+/* Footer */
+
+.foot { margin-top: 28px; font-size: 13px; color: var(--muted); }
 
 /* Steps */
 
@@ -223,7 +246,7 @@ input[type="text"], input[type="password"], select {
   border-radius: 0;
   background: #fff;
   color: var(--ink);
-  font: 15px var(--text);
+  font: 16px var(--text);
 }
 
 input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--teal); outline: none; }
@@ -245,6 +268,9 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--teal); v
 .fields .row { display: flex; gap: 10px; margin-top: 4px; }
 .fields .row input { margin-top: 0; }
 .fields .hint { display: block; font-weight: 400; }
+.what-happens { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
+.what-happens li { margin-bottom: 6px; }
+code { font: 14px Consolas, monospace; }
 label.check { font-weight: 400; cursor: pointer; }
 
 .message {
@@ -319,4 +345,4 @@ pre {
 }
 
 /* The pixel font joins "fi" into one shape; keep letters separate. Last, so font shorthands above cannot undo it. */
-h1, h2, .node .name, .num, .title, .tv-address, legend { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+body, button, input, select, .node .name, .num, .title, .tv-address { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }

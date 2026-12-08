@@ -30,7 +30,7 @@ Setup also:
 2. Open it and enter the server address the installer showed, such as `http://192.168.1.20:8096`.
 3. Log in with the username and password you chose.
 
-Jellyfin is in the app store on Android TV and Google TV, Amazon Fire TV, LG and Roku. Find your TV at [jellyfin.org/downloads/clients](https://jellyfin.org/downloads/clients). If your TV has no Jellyfin app, plug in a streaming stick that does, such as a Fire TV Stick or Chromecast with Google TV.
+Search for Jellyfin in your TV's app store. It's free on Samsung (2021 or newer), LG, Android TV and Google TV, Amazon Fire TV and Roku. Find your TV at [jellyfin.org/downloads/clients](https://jellyfin.org/downloads/clients). If your TV is older or has no Jellyfin app, plug in a streaming stick that does, such as a Fire TV Stick or Chromecast with Google TV.
 
 Phones and tablets: install **Jellyfin** from the App Store or Google Play and use the same address.
 

@@ -1,0 +1,322 @@
+/* Home Media Server setup page. Calm and readable; pixel touches on logos, numbers and headings only. */
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("fonts/PixelifySans.ttf") format("truetype");
+  font-weight: 400 700;
+}
+
+:root {
+  --ink: #1D3B40;
+  --teal: #2B6F73;
+  --teal-dark: #215A5E;
+  --amber: #F2B544;
+  --page: #F3F6F2;
+  --card: #FFFFFF;
+  --line: #CBD8D4;
+  --muted: #5C6E70;
+  --ok: #3C8D5E;
+  --bad: #B5462F;
+  --pixel: "Pixelify Sans", "Segoe UI", sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 1040px;
+  padding: 24px 28px 48px;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.55 var(--text);
+}
+
+img.pixel, .flow img { image-rendering: pixelated; }
+
+a { color: var(--teal); text-underline-offset: 3px; }
+
+h1, h2 { font-family: var(--pixel); font-weight: 600; margin: 0; }
+h1 { font-size: 26px; line-height: 1.15; }
+h2 { font-size: 19px; }
+
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+.tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Header */
+
+.top { display: flex; align-items: center; gap: 14px; }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.top .help { margin-left: auto; font-weight: 600; }
+
+/* Pipeline */
+
+.pipeline {
+  margin-top: 22px;
+  padding: 18px 20px 14px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--line);
+}
+
+.flow {
+  list-style: none;
+  margin: 16px 0 6px;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.flow > li { display: flex; align-items: flex-start; }
+
+.flow > li + li::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin: 22px 6px 0;
+  background: url("arrow.png") center / 14px no-repeat;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.stack { display: flex; flex-direction: column; gap: 8px; }
+
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.node .tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.node img { width: 44px; height: 44px; }
+.node .name { font: 600 14px/1.2 var(--pixel); text-align: center; }
+.node .what { font-size: 12px; line-height: 1.25; color: var(--muted); text-align: center; }
+.node.small .tile { width: 44px; height: 44px; }
+.node.small img { width: 30px; height: 30px; }
+
+a.node:hover .tile { border-color: var(--teal); }
+a.node:focus-visible { outline: none; }
+a.node:focus-visible .tile { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.node.waiting img { filter: grayscale(0.45); opacity: 0.8; }
+.node.end img { filter: none; opacity: 1; }
+.node.working .tile { border-color: var(--amber); animation: bob 0.8s steps(2, jump-none) infinite; }
+.node.done .tile { border-color: var(--ok); }
+.node.done .tile::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 20px;
+  height: 20px;
+  background: url("done.png") center / 20px no-repeat;
+  image-rendering: pixelated;
+}
+
+@keyframes bob { to { transform: translateY(-3px); } }
+
+.docker-note { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+/* Steps */
+
+.steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+
+.step { background: var(--card); border: 2px solid var(--line); }
+.step.current { border-color: var(--ink); box-shadow: 4px 4px 0 var(--line); }
+.step.later { opacity: 0.6; }
+.step.skipped { display: none; }
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-head:disabled { cursor: default; }
+.step-head:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  background: var(--page);
+  border: 2px solid var(--line);
+  font: 600 16px var(--pixel);
+}
+
+.step.current .num { background: var(--amber); border-color: var(--ink); }
+.step.done .num { background: var(--ok) url("done.png") center / 20px no-repeat; border-color: var(--ok); color: transparent; image-rendering: pixelated; }
+
+.title { font: 600 18px var(--pixel); }
+.summary { margin-left: auto; font-size: 13px; color: var(--muted); text-align: right; }
+
+.step-body { display: none; padding: 0 20px 20px 60px; }
+.step.open .step-body { display: block; }
+.step-body > p:first-child { margin-top: 0; }
+.step-body p { max-width: 68ch; }
+
+/* Controls */
+
+button, .button {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 14px/1.2 var(--text);
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+
+button:active, .button:active { transform: translate(2px, 2px); box-shadow: none; }
+button.primary, .button.primary { background: var(--teal); color: #fff; }
+button.primary:hover, .button.primary:hover { background: var(--teal-dark); }
+button.quiet { border-color: var(--line); box-shadow: none; color: var(--muted); }
+button:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+input[type="text"], input[type="password"], select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 15px var(--text);
+}
+
+input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--teal); outline: none; }
+input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--teal); vertical-align: -3px; }
+
+/* Get ready */
+
+.prep { list-style: none; margin: 0; padding: 0; }
+.prep li { padding: 10px 0; border-top: 1px dashed var(--line); }
+.prep li:first-child { border-top: 0; padding-top: 0; }
+.prep label { cursor: pointer; }
+.prep p { margin: 2px 0 0 26px; color: var(--muted); font-size: 14px; }
+
+/* Your details */
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; max-width: 680px; }
+.fields label { font-size: 14px; font-weight: 600; }
+.fields .wide { grid-column: 1 / -1; }
+.fields .row { display: flex; gap: 10px; margin-top: 4px; }
+.fields .row input { margin-top: 0; }
+.fields .hint { display: block; font-weight: 400; }
+label.check { font-weight: 400; cursor: pointer; }
+
+.message {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--amber);
+  background: #FFF8E8;
+  max-width: 680px;
+}
+
+.message.bad { border-color: var(--bad); background: #FBEDEA; }
+.message p { margin: 2px 0; }
+
+/* Install */
+
+.now { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+.blink {
+  width: 12px;
+  height: 12px;
+  background: var(--amber);
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes blink { to { background: var(--line); } }
+
+.log { margin-top: 14px; }
+.log summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+
+pre {
+  max-height: 240px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 12px;
+  background: var(--ink);
+  color: #D5E3E5;
+  font: 12px/1.5 Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+/* Restart */
+
+.todo { margin: 0; padding-left: 20px; }
+.todo li { margin-bottom: 14px; max-width: 68ch; }
+.todo button { display: block; margin-top: 6px; }
+
+/* Watch */
+
+.tv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: fit-content;
+  min-width: 380px;
+  padding: 18px 24px;
+  background: var(--teal);
+  border: 8px solid var(--ink);
+  color: #fff;
+}
+
+.tv-caption { font-size: 13px; opacity: 0.85; }
+.tv-address { font: 600 28px/1.1 var(--pixel); color: var(--amber); user-select: all; }
+
+@media (max-width: 900px) {
+  .flow { flex-wrap: wrap; justify-content: flex-start; gap: 8px 0; }
+  .fields { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node.working .tile, .blink { animation: none; }
+  button:active, .button:active { transform: none; }
+}
+
+/* The pixel font joins "fi" into one shape; keep letters separate. Last, so font shorthands above cannot undo it. */
+h1, h2, .node .name, .num, .title, .tv-address, legend { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }

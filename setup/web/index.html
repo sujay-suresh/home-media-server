@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'">
+  <title>Home Media Server setup</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <img class="pixel" src="logo.png" alt="" width="40" height="40">
+    <div>
+      <h1>Home Media Server setup</h1>
+      <p>Films and series on your TV, from this PC. Not an official product of any of the apps below.</p>
+    </div>
+    <a class="help" href="/docs/help.md" target="_blank">Help</a>
+  </header>
+
+  <section class="pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">How it fits together</h2>
+    <p class="hint" id="pipeline-hint">Click any app to visit its official site.</p>
+    <ol class="flow" id="flow"></ol>
+    <p class="docker-note"><img class="pixel" src="logos/docker.png" alt="" width="20" height="20"> Seerr, Bazarr and FlareSolverr run inside&nbsp;<a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop</a></p>
+  </section>
+
+  <ol class="steps" id="steps">
+    <!-- 1 -->
+    <li class="step" data-step="ready">
+      <button class="step-head" type="button"><span class="num">1</span><span class="title">Get ready</span><span class="summary"></span></button>
+      <div class="step-body">
+        <p>Sort these out first so setup runs straight through. Tick each one as you go.</p>
+        <ul class="prep">
+          <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password</strong></label>
+            <p>One login for every app: the TV app, requests and downloads. Use 8 or more characters and write it down.</p></li>
+          <li><label><input type="checkbox" data-prep="space"> <strong>Make room</strong></label>
+            <p>About 20 GB for the apps, plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB.</p></li>
+          <li><label><input type="checkbox" data-prep="tv"> <strong>Check your TV has the Jellyfin app</strong></label>
+            <p>Free on Android TV, Google TV, Fire TV, LG and Roku. If your TV has none, a Fire TV Stick or Chromecast with Google TV works. <a href="https://jellyfin.org/downloads/clients" target="_blank" rel="noopener">Find your TV</a></p></li>
+          <li><label><input type="checkbox" data-prep="subs"> <strong>Make a free OpenSubtitles.com account</strong> <span class="tag">Optional</span></label>
+            <p>Finds more subtitles. Accounts from the old opensubtitles.org need a new password set on opensubtitles.com. <a href="https://www.opensubtitles.com/en/users/sign_up" target="_blank" rel="noopener">Create an account</a></p></li>
+          <li><label><input type="checkbox" data-prep="vpn"> <strong>Set up a VPN</strong> <span class="tag">Optional</span></label>
+            <p>Hides your downloads from your internet provider. You can do this later. <a href="/docs/vpn.md" target="_blank">VPN guide</a></p></li>
+        </ul>
+        <div class="buttons"><button class="primary" id="ready-done" type="button">I'm ready</button></div>
+      </div>
+    </li>
+
+    <!-- 2 -->
+    <li class="step" data-step="details">
+      <button class="step-head" type="button"><span class="num">2</span><span class="title">Your details</span><span class="summary"></span></button>
+      <form class="step-body" id="details" novalidate>
+        <p>Saved on this PC only, in a private file next to the setup.</p>
+        <div class="fields">
+          <label class="wide">Folder for films and series
+            <span class="row"><input id="MEDIA_DIR" type="text" spellcheck="false"><button type="button" id="browse">Browse</button></span>
+            <span class="hint" id="space"></span>
+          </label>
+          <label>Username<input id="ADMIN_USER" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>Subtitle language
+            <select id="SUBTITLE_LANGUAGE">
+              <option value="en">English</option><option value="fr">French</option><option value="de">German</option>
+              <option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option>
+              <option value="nl">Dutch</option><option value="pl">Polish</option><option value="sv">Swedish</option>
+              <option value="da">Danish</option><option value="no">Norwegian</option><option value="fi">Finnish</option>
+              <option value="tr">Turkish</option><option value="ar">Arabic</option><option value="hi">Hindi</option>
+              <option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option>
+            </select>
+          </label>
+          <label>Password<input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
+          <label>OpenSubtitles.com username <span class="tag">Optional</span><input id="OPENSUBTITLES_USER" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>OpenSubtitles.com password<input id="OPENSUBTITLES_PASSWORD" type="password" autocomplete="off"></label>
+          <label class="check wide"><input type="checkbox" id="KEEP_AWAKE" checked> Stop this PC sleeping while plugged in, so the TV can always reach it</label>
+          <label class="check wide"><input type="checkbox" id="SET_PRIVATE" checked> Mark my home network as private, so the TV can see this PC</label>
+        </div>
+        <div class="message bad" id="problems" role="alert" hidden></div>
+        <div class="buttons"><button class="primary" type="submit">Save</button></div>
+      </form>
+    </li>
+
+    <!-- 3 -->
+    <li class="step" data-step="install">
+      <button class="step-head" type="button"><span class="num">3</span><span class="title">Install</span><span class="summary"></span></button>
+      <div class="step-body">
+        <p id="install-text">Installs the apps from their official sources and connects them. Takes 10 to 20 minutes. Windows will ask for permission: click <strong>Yes</strong>.</p>
+        <div class="message" id="install-message" hidden></div>
+        <p class="now" id="now" hidden><span class="blink" aria-hidden="true"></span><span id="now-text"></span></p>
+        <div class="buttons"><button class="primary" id="install" type="button">Install</button></div>
+        <details class="log"><summary>Show details</summary><pre id="log"></pre></details>
+      </div>
+    </li>
+
+    <!-- 4 -->
+    <li class="step" data-step="restart">
+      <button class="step-head" type="button"><span class="num">4</span><span class="title">Restart</span><span class="summary"></span></button>
+      <div class="step-body">
+        <p id="restart-text">Docker Desktop needs a restart before it works.</p>
+        <ol class="todo">
+          <li>Restart this PC. This page comes back by itself after you sign in.
+            <button type="button" id="restart">Restart now</button></li>
+          <li>Open Docker Desktop and accept its terms. You can skip signing in. Wait until it says the engine is running.
+            <button type="button" id="open-docker">Open Docker Desktop</button></li>
+          <li>Finish setup. Connects the last three apps in a few minutes.
+            <button class="primary" type="button" id="finish">Finish setup</button></li>
+        </ol>
+      </div>
+    </li>
+
+    <!-- 5 -->
+    <li class="step" data-step="watch">
+      <button class="step-head" type="button"><span class="num">5</span><span class="title">Watch on your TV</span><span class="summary"></span></button>
+      <div class="step-body">
+        <div class="tv">
+          <span class="tv-caption">Server address for the Jellyfin app</span>
+          <span class="tv-address" id="tv-address"></span>
+        </div>
+        <p>On your TV, open <strong>Jellyfin</strong>, enter this address and log in as <strong id="done-user"></strong>. Phones and tablets use the same address in the Jellyfin app.</p>
+        <p>To request a film or series from your phone, open <strong id="request-address"></strong> in its browser.</p>
+        <div class="buttons">
+          <a class="button primary" href="http://localhost:5055" target="_blank" rel="noopener">Request a film or series</a>
+          <a class="button" href="http://localhost:8096" target="_blank" rel="noopener">Watch on this PC</a>
+          <button type="button" id="check">Check everything</button>
+          <button type="button" class="quiet" id="repair">Run setup again</button>
+        </div>
+        <pre id="check-output" hidden></pre>
+      </div>
+    </li>
+  </ol>
+
+  <script src="app.js"></script>
+</body>
+</html>

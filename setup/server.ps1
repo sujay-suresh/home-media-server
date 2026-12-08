@@ -21,6 +21,7 @@ $ProgressFile = Join-Path $Kit 'setup-progress.log'
 $ServerFile = Join-Path $Kit 'setup-server.json'
 $CheckFile = Join-Path $env:TEMP 'home-media-server-check.log'
 $IdleMinutes = 2
+$script:BootTime = try { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime } catch { $null }
 
 $AnswerKeys = 'MEDIA_DIR', 'ADMIN_USER', 'ADMIN_PASSWORD', 'SUBTITLE_LANGUAGE', 'OPENSUBTITLES_USER', 'OPENSUBTITLES_PASSWORD', 'KEEP_AWAKE', 'SET_PRIVATE'
 $SecretKeys = 'ADMIN_PASSWORD', 'OPENSUBTITLES_PASSWORD'
@@ -34,7 +35,13 @@ function Open-SetupWindow($Url) {
     if ($NoBrowser) { return }
     $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe" |
         Where-Object { Test-Path $_ } | Select-Object -First 1
-    if ($edge) { Start-Process $edge "--app=$Url", '--window-size=1120,860' }
+    # Fit the window on small laptop screens as well as large ones.
+    $height = 860
+    try {
+        Add-Type -AssemblyName System.Windows.Forms
+        $height = [math]::Min(860, [Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height - 20)
+    } catch { }
+    if ($edge) { Start-Process $edge "--app=$Url", "--window-size=1120,$height" }
     else { Start-Process $Url }
 }
 
@@ -90,7 +97,7 @@ function Save-Answers($Answers) {
     if ($next.SUBTITLE_LANGUAGE -cnotmatch '^[a-z]{2}$') { $problems.Add('Choose a subtitle language.') }
     if ($next.OPENSUBTITLES_USER -and -not $next.OPENSUBTITLES_PASSWORD) { $problems.Add('Enter your OpenSubtitles.com password, or clear the username.') }
     foreach ($k in $next.Keys) {
-        if ("$($next[$k])" -match "['\r\n]") { $problems.Add('Answers cannot contain a quote mark.'); break }
+        if ("$($next[$k])" -match "['\r\n]") { $problems.Add("Answers cannot contain the ' character (an apostrophe). Choose a password without it."); break }
     }
     if ($problems.Count) { return , $problems.ToArray() }
     $lines = @('# Written by the setup page. Holds your answers and passwords: keep it private.')
@@ -129,6 +136,13 @@ function Get-ProgressLines {
         if ($tab -gt 0) { @{ kind = $line.Substring(0, $tab); text = $line.Substring($tab + 1) } }
     }
     return , @($lines)
+}
+
+function Test-RestartedSinceSaved {
+    <# True when Windows has started again since setup last saved its stage, so a pending restart is done. #>
+    if (-not (Test-Path $StateFile)) { return $false }
+    if (-not $script:BootTime) { return $false }
+    return $script:BootTime -gt (Get-Item $StateFile).LastWriteTime
 }
 
 function Update-SignInShortcut($Stage) {
@@ -228,6 +242,7 @@ function Invoke-Request($Context) {
             return Send-Json $Context @{
                 state = $state; answers = Get-PublicAnswers; progress = Get-ProgressLines
                 installing = Test-Running $script:InstallProcess
+                restarted = $state.stage -eq 'restart' -and (Test-RestartedSinceSaved)
                 defaultMediaDir = Join-Path $env:USERPROFILE 'Videos'
                 lanAddress = $(try { Get-LanAddress } catch { $null })
             }

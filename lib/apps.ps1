@@ -1,0 +1,111 @@
+<#
+.SYNOPSIS
+    Shared by install.ps1 and start.ps1: where each Windows app lives and how to start it.
+#>
+
+$WindowsApps = @(
+    [pscustomobject]@{ Name = 'Jellyfin'; WingetId = 'Jellyfin.Server'; Exe = 'C:\Program Files\Jellyfin\Server\jellyfin.exe'
+        Service = 'JellyfinServer'; TrayExe = 'Jellyfin.Windows.Tray.exe'; TrayArgs = ''; Url = 'http://127.0.0.1:8096/health' }
+    [pscustomobject]@{ Name = 'Sonarr'; WingetId = 'TeamSonarr.Sonarr'; Exe = 'C:\ProgramData\Sonarr\bin\Sonarr.exe'
+        Service = 'Sonarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:8989/ping' }
+    [pscustomobject]@{ Name = 'Radarr'; WingetId = 'TeamRadarr.Radarr'; Exe = 'C:\ProgramData\Radarr\bin\Radarr.exe'
+        Service = 'Radarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:7878/ping' }
+    [pscustomobject]@{ Name = 'Prowlarr'; WingetId = 'TeamProwlarr.Prowlarr'; Exe = 'C:\ProgramData\Prowlarr\bin\Prowlarr.exe'
+        Service = 'Prowlarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:9696/ping' }
+    [pscustomobject]@{ Name = 'qBittorrent'; WingetId = 'qBittorrent.qBittorrent'; Exe = 'C:\Program Files\qBittorrent\qbittorrent.exe'
+        Service = ''; TrayExe = ''; TrayArgs = ''; Url = 'http://127.0.0.1:8080' }
+)
+
+function Get-WindowsApp($Name) { $WindowsApps | Where-Object { $_.Name -eq $Name } }
+
+function Find-AppExe($App) {
+    <#
+    .SYNOPSIS
+        Returns the app's program file, wherever it was installed, or $null if it is not installed.
+    .DESCRIPTION
+        Checks the usual folder first, then the Windows service, then the Installed apps list,
+        so apps installed by hand to another folder are found too.
+    #>
+    if (Test-Path $App.Exe) { return $App.Exe }
+    $leaf = Split-Path $App.Exe -Leaf
+    if ($App.Service) {
+        $svc = Get-CimInstance Win32_Service -Filter "Name='$($App.Service)'" -ErrorAction SilentlyContinue
+        if ($svc -and $svc.PathName -match '^"?([^"]+?\.exe)') {
+            $candidate = Join-Path (Split-Path $Matches[1]) $leaf
+            if (Test-Path $candidate) { return $candidate }
+        }
+    }
+    $uninstall = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    $entries = Get-ItemProperty $uninstall -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like "$($App.Name)*" -and $_.InstallLocation -and (Test-Path $_.InstallLocation) }
+    foreach ($entry in $entries) {
+        $found = Get-ChildItem $entry.InstallLocation -Filter $leaf -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($found) { return $found.FullName }
+    }
+    return $null
+}
+
+function Add-StartupShortcut($Name, $Target, $Arguments) {
+    <# Starts a program at every sign-in, through a shortcut in the user's Startup folder. #>
+    $link = Join-Path ([Environment]::GetFolderPath('Startup')) "$Name.lnk"
+    if (Test-Path $link) { return }
+    $shell = New-Object -ComObject WScript.Shell
+    $s = $shell.CreateShortcut($link)
+    $s.TargetPath = $Target
+    $s.Arguments = $Arguments
+    $s.Save()
+}
+
+function Start-App($App, $Exe) {
+    <#
+    .SYNOPSIS
+        Starts an app as its Windows service if it has one that works, otherwise as a tray app that also runs at sign-in.
+    .DESCRIPTION
+        Starting a stopped service needs administrator rights. Without them, or if the service
+        will not start, the app runs as a tray app instead.
+    #>
+    $svc = if ($App.Service) { Get-Service $App.Service -ErrorAction SilentlyContinue }
+    if ($svc -and $svc.Status -eq 'Running') { return }
+    if ($svc) {
+        try { Start-Service $App.Service -ErrorAction Stop; return } catch { }
+    }
+    $target = $Exe
+    if ($App.TrayExe) {
+        $tray = Join-Path (Split-Path $Exe) $App.TrayExe
+        if (Test-Path $tray) { $target = $tray }
+    }
+    $running = Get-Process ([IO.Path]::GetFileNameWithoutExtension($Exe)), ([IO.Path]::GetFileNameWithoutExtension($target)) -ErrorAction SilentlyContinue
+    if (-not $running) {
+        # Through Explorer the app runs as the signed-in user, not as administrator.
+        if ($App.TrayArgs) { Start-Process $target $App.TrayArgs } else { Start-Process explorer.exe "`"$target`"" }
+    }
+    Add-StartupShortcut $App.Name $target $App.TrayArgs
+}
+
+function Wait-Url($Url, $Seconds = 180) {
+    <# True once the address answers at all (any HTTP reply counts), false after $Seconds. #>
+    $end = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $end) {
+        try { $null = Invoke-WebRequest $Url -UseBasicParsing -TimeoutSec 5; return $true }
+        catch { if ($_.Exception.Response) { return $true } }
+        Start-Sleep 3
+    }
+    return $false
+}
+
+function Get-DockerExe {
+    <# Path to docker.exe, or $null when Docker Desktop is not installed. #>
+    $cmd = Get-Command docker -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $default = Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin\docker.exe'
+    if (Test-Path $default) { return $default }
+    return $null
+}
+
+function Get-LanAddress {
+    <# This PC's address on the home network, such as 192.168.1.20. #>
+    (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } |
+        Select-Object -First 1).IPv4Address.IPAddress
+}

@@ -33,7 +33,7 @@
         <p>Sort these out first so setup runs straight through. Tick each one as you go.</p>
         <ul class="prep">
           <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password for your media apps</strong></label>
-            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters, don't use the ' character, and write it down.</p></li>
+            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters, don't use an apostrophe ('), and write it down.</p></li>
           <li><label><input type="checkbox" data-prep="space"> <strong>Make room</strong></label>
             <p>About 30 GB for the apps (Docker Desktop is the biggest), plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB. The next step shows how much space is free.</p></li>
           <li><label><input type="checkbox" data-prep="tv"> <strong>Check your TV has the Jellyfin app</strong></label>
@@ -68,7 +68,7 @@
               <option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option>
             </select>
           </label>
-          <label>Password for your media apps<span class="hint">8 or more characters, without the ' character. Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>Password for your media apps<span class="hint">8 or more characters, without an apostrophe ('). Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
           <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
           <label>OpenSubtitles.com username <span class="tag">Optional</span><input id="OPENSUBTITLES_USER" type="text" autocomplete="off" spellcheck="false"></label>
           <label>OpenSubtitles.com password<input id="OPENSUBTITLES_PASSWORD" type="password" autocomplete="off"></label>
@@ -88,7 +88,7 @@
           <p>You don't need to download or install anything yourself. This button does it all:</p>
           <ol class="what-happens">
             <li>Windows asks if PowerShell can make changes. Click <strong>Yes</strong>.</li>
-            <li>PowerShell runs the setup script (<code>install.ps1</code>) out of sight. It downloads Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from their official sources and installs them.</li>
+            <li>PowerShell, which is part of Windows, runs the setup script (<code>install.ps1</code>) in the background, so you won't see a window. It downloads Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from their official sources and installs them.</li>
             <li>It signs each app in with your login, links them together and sets up subtitles. The apps above light up as each one is done.</li>
           </ol>
           <p>This part takes 10 to 20 minutes. Allow about an hour in all, as most PCs need one restart for Docker Desktop. Keep this page open and the PC plugged in.</p>
@@ -105,8 +105,9 @@
       <button class="step-head" type="button"><span class="num">4</span><span class="title">Restart</span><span class="summary"></span></button>
       <div class="step-body">
         <p>Docker Desktop, which runs Seerr, Bazarr and FlareSolverr, needs one restart before it works. It is free for home use.</p>
+        <div class="message" id="restart-message" hidden></div>
         <ol class="todo">
-          <li id="restart-item"><span id="restart-todo">Restart this PC. This page comes back by itself after you sign in.</span>
+          <li id="restart-item"><span id="restart-todo">Restart this PC.</span>
             <button type="button" id="restart">Restart now</button></li>
           <li>Open Docker Desktop and get past its first screens:
             <ul class="substeps">
@@ -131,9 +132,9 @@
           <span class="tv-caption">Server address for the Jellyfin app</span>
           <span class="tv-address" id="tv-address"></span>
         </div>
-        <p>On your TV, open the <strong>Jellyfin</strong> app. It often finds this PC by itself: pick it from the list. If it doesn't, choose <strong>Add Server</strong> and type the address above with the remote. Then log in as <strong id="done-user">the username you chose</strong> with your password.</p>
+        <p>On your TV, open the <strong>Jellyfin</strong> app. It often finds this PC by itself: pick it from the list. If it doesn't, choose <strong>Add Server</strong> and type the address above with the remote. You can leave out <strong>http://</strong>. Then log in as <strong id="done-user">the username you chose</strong> with your password.</p>
         <p>Phones and tablets use the same address in the Jellyfin app.</p>
-        <p>To request a film or series from your phone, open <strong id="request-address"></strong> in its browser.</p>
+        <p>To request a film or series from your phone, open <strong id="request-address"></strong> in its browser and log in with the same username and password. Add it to your phone's home screen so you don't need to type it again.</p>
         <div class="buttons">
           <a class="button primary" href="http://localhost:5055" target="_blank" rel="noopener">Request a film or series</a>
           <a class="button" href="http://localhost:8096" target="_blank" rel="noopener">Watch on this PC</a>

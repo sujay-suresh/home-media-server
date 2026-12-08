@@ -175,17 +175,19 @@ function reachedStep() {
   const { stage } = info.state;
   if (info.installing) return 'install';
   if (stage === 'done') return 'watch';
-  if (stage === 'restart') return 'restart';
+  if (stage === 'restart' || stage === 'docker') return 'restart';
   if (stage === 'installing' || stage === 'failed') return 'install';
   if (info.answers.ADMIN_PASSWORD && info.answers.MEDIA_DIR) return 'install';
   if (localStorage.getItem('ready') === 'yes') return 'details';
   return 'ready';
 }
 
+let shownStep = null;
+
 function drawSteps() {
   const reached = reachedStep();
   const at = STEPS.indexOf(reached);
-  if (info.state.stage === 'restart') localStorage.setItem('restart', 'yes');
+  if (['restart', 'docker'].includes(info.state.stage)) localStorage.setItem('restart', 'yes');
   const busy = info.installing;
   if (!openStep || STEPS.indexOf(openStep) > at || busy) openStep = reached;
 
@@ -210,6 +212,13 @@ function drawSteps() {
   $('[data-step="details"] .summary').textContent = a.ADMIN_USER ? `${a.ADMIN_USER}, saving to ${a.MEDIA_DIR}` : '';
   $('[data-step="install"] .summary').textContent = busy ? 'Installing now' : at > 2 ? 'Installed' : '';
   $('[data-step="restart"] .summary').textContent = at > 3 ? 'Done' : '';
+
+  // Bring a newly opened step into view, as the diagram above can push it off a small screen.
+  if (shownStep !== null && shownStep !== openStep) {
+    const open = $('.step.open');
+    if (open) open.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  shownStep = openStep;
 }
 
 /* ------------------------------------------------------------ 1. Get ready */
@@ -242,11 +251,18 @@ async function showFreeSpace() {
   let gb = null;
   try { ({ gb } = await api(`free?path=${encodeURIComponent(folder)}`)); } catch { gb = null; }
   if (gb === null) { note.textContent = ''; return; }
-  if (gb < 50) {
+  // The apps always go on the Windows drive (usually C:); films go wherever the folder is.
+  const system = info.systemFreeGb;
+  const sameDrive = /^c:/i.test(folder);
+  const spare = sameDrive ? gb - 30 : gb;
+  if (system !== null && system !== undefined && system < 30) {
     note.classList.add('warn');
-    note.textContent = `Only ${gb} GB free on that drive. The apps need about 30 GB, which leaves room for very little. Choose a folder on another drive, or free up space first.`;
+    note.textContent = `Only ${system} GB free on drive C:. The apps need about 30 GB there. Free up space first: Settings > System > Storage.`;
+  } else if (spare < 20) {
+    note.classList.add('warn');
+    note.textContent = `Only ${gb} GB free on that drive${sameDrive ? ', and the apps need about 30 GB of it' : ''}. That leaves room for very few films. Free up space (Settings > System > Storage) or choose a folder on an external drive.`;
   } else {
-    note.textContent = `${gb} GB free on that drive: room for the apps and about ${Math.floor((gb - 30) / 3)} films.`;
+    note.textContent = `${gb} GB free on that drive: room for about ${Math.floor(spare / 3)} films.`;
   }
 }
 
@@ -271,8 +287,14 @@ function showProblems(problems) {
   box.hidden = problems.length === 0;
 }
 
+const HELPER_STOPPED = 'The setup helper has stopped. Close this window and double-click Install.cmd to open setup again.';
+
 async function saveDetails(event) {
   event.preventDefault();
+  try { await saveDetailsNow(); } catch { showProblems([HELPER_STOPPED]); }
+}
+
+async function saveDetailsNow() {
   const value = (id) => $(`#${id}`).value.trim();
   if ($('#ADMIN_PASSWORD').value !== $('#ADMIN_PASSWORD2').value) return showProblems(['The two passwords do not match.']);
   const { problems } = await api('answers', 'POST', {
@@ -340,6 +362,9 @@ async function install() {
     info = await api('state');
     openStep = 'install';
     redraw();
+  } catch {
+    lastMessage = HELPER_STOPPED;
+    redraw();
   } finally {
     $('#install').disabled = false;
     $('#finish').disabled = false;
@@ -354,8 +379,12 @@ function drawRestartAndWatch() {
   $('#restart-item').classList.toggle('ticked', restarted);
   $('#restart-todo').textContent = restarted
     ? 'Welcome back. The restart is done.'
-    : 'Restart this PC. This page comes back by itself after you sign in.';
+    : 'Restart this PC: use Restart, not Shut down. This page comes back by itself after you sign in. If Windows asks whether to run Install.cmd, click Run.';
   $('#restart').hidden = restarted;
+  const waiting = info.state.stage === 'docker';
+  const box = $('#restart-message');
+  box.hidden = !waiting;
+  box.textContent = waiting ? "Docker Desktop isn't running yet. Open it, wait until it says Engine running, then click Finish setup again. You don't need to restart again." : '';
   const address = /^http:\/\/[\d.]+:8096$/.test(info.state.message || '')
     ? info.state.message
     : `http://${info.lanAddress || 'this-pc'}:8096`;
@@ -414,8 +443,10 @@ function wire() {
   }
   $('#details').addEventListener('submit', saveDetails);
   $('#browse').addEventListener('click', async () => {
-    const { folder } = await api('folder', 'POST', { current: $('#MEDIA_DIR').value });
-    if (folder) { $('#MEDIA_DIR').value = folder; showFreeSpace(); }
+    try {
+      const { folder } = await api('folder', 'POST', { current: $('#MEDIA_DIR').value });
+      if (folder) { $('#MEDIA_DIR').value = folder; showFreeSpace(); }
+    } catch { showProblems([HELPER_STOPPED]); }
   });
   $('#MEDIA_DIR').addEventListener('change', showFreeSpace);
   $('#install').addEventListener('click', install);
@@ -425,6 +456,10 @@ function wire() {
     if (!button.dataset.armed) {
       button.dataset.armed = 'yes';
       button.textContent = 'Click again to repair. Windows will ask for permission';
+      setTimeout(() => {
+        delete button.dataset.armed;
+        button.textContent = 'Repair: run setup again';
+      }, 6000);
       return;
     }
     delete button.dataset.armed;
@@ -436,8 +471,10 @@ function wire() {
   });
   $('#check').addEventListener('click', runCheck);
   $('#open-docker').addEventListener('click', async () => {
-    const { opened } = await api('docker', 'POST');
-    if (!opened) $('#open-docker').textContent = 'Docker Desktop is not installed yet. Click Finish setup.';
+    try {
+      const { opened } = await api('docker', 'POST');
+      if (!opened) $('#open-docker').textContent = 'Docker Desktop is not installed yet. Click Finish setup.';
+    } catch { $('#open-docker').textContent = 'Setup has stopped. Double-click Install.cmd, then try again.'; }
   });
   $('#restart').addEventListener('click', async (event) => {
     const button = event.currentTarget;

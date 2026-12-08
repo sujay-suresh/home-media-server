@@ -533,7 +533,7 @@ $bazarrKey = ((Select-String -Path $yamlPath -Pattern '^\s+apikey:\s*(\S+)' | Se
 $bh = @{ 'X-API-KEY' = $bazarrKey }
 $current = Invoke-Api -Url 'http://127.0.0.1:6767/api/system/settings' -Headers $bh
 $langName = (New-Object Globalization.CultureInfo $lang).EnglishName
-$providers = @($current.general.enabled_providers) + @('embeddedsubtitles', 'gestdown', 'subf2m', 'subtitlecat', 'tvsubtitles', 'yifysubtitles')
+$providers = @($current.general.enabled_providers) + @('animetosho', 'embeddedsubtitles', 'gestdown', 'subf2m', 'subtitlecat', 'subtitulamostv', 'tvsubtitles', 'yifysubtitles')
 if ($cfg.OPENSUBTITLES_USER) { $providers += 'opensubtitlescom' }
 $providers = @($providers | Where-Object { $_ } | Sort-Object -Unique)
 $pairs = @(

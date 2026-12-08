@@ -1,4 +1,5 @@
-/* Home Media Server setup page. One pixel typeface throughout, to match the pixel logos and icons. */
+/* Home Media Server setup page. Pixel type for headings, step numbers and app names to match the pixel logos;
+   a plain typeface for sentences, paths and addresses so every letter and number is easy to read. */
 
 @font-face {
   font-family: "Pixelify Sans";
@@ -14,11 +15,11 @@
   --page: #F3F6F2;
   --card: #FFFFFF;
   --line: #CBD8D4;
-  --muted: #5C6E70;
+  --muted: #44585A;
   --ok: #3C8D5E;
   --bad: #B5462F;
   --pixel: "Pixelify Sans", "Segoe UI", sans-serif;
-  --text: var(--pixel);
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +33,6 @@ body {
   background: var(--page);
   color: var(--ink);
   font: 16px/1.55 var(--text);
-  letter-spacing: 0.01em;
 }
 
 img.pixel, .flow img { image-rendering: pixelated; }
@@ -43,7 +43,7 @@ h1, h2 { font-family: var(--pixel); font-weight: 600; margin: 0; }
 h1 { font-size: 26px; line-height: 1.15; }
 h2 { font-size: 19px; }
 
-.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.hint { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
 
 .tag {
   display: inline-block;
@@ -117,7 +117,7 @@ h2 { font-size: 19px; }
 
 .node img { width: 44px; height: 44px; }
 .node .name { font: 600 14px/1.2 var(--pixel); text-align: center; }
-.node .what { font-size: 12px; line-height: 1.25; color: var(--muted); text-align: center; }
+.node .what { font-size: 13px; line-height: 1.25; color: var(--muted); text-align: center; }
 .node.small .tile { width: 44px; height: 44px; }
 .node.small img { width: 30px; height: 30px; }
 
@@ -163,7 +163,7 @@ a.node:focus-visible .tile { outline: 3px solid var(--amber); outline-offset: 2p
 
 /* Footer */
 
-.foot { margin-top: 28px; font-size: 13px; color: var(--muted); }
+.foot { margin-top: 28px; font-size: 14px; color: var(--muted); }
 
 /* Steps */
 
@@ -206,7 +206,7 @@ a.node:focus-visible .tile { outline: 3px solid var(--amber); outline-offset: 2p
 .step.done .num { background: var(--ok) url("done.png") center / 20px no-repeat; border-color: var(--ok); color: transparent; image-rendering: pixelated; }
 
 .title { font: 600 18px var(--pixel); }
-.summary { margin-left: auto; font-size: 13px; color: var(--muted); text-align: right; }
+.summary { margin-left: auto; font-size: 14px; color: var(--muted); text-align: right; }
 
 .step-body { display: none; padding: 0 20px 20px 60px; }
 .step.open .step-body { display: block; }
@@ -270,6 +270,7 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--teal); v
 .fields .hint { display: block; font-weight: 400; }
 .what-happens { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
 .what-happens li { margin-bottom: 6px; }
+.fields .hint.warn { color: var(--bad); font-weight: 600; }
 code { font: 14px Consolas, monospace; }
 label.check { font-weight: 400; cursor: pointer; }
 
@@ -316,6 +317,10 @@ pre {
 .todo { margin: 0; padding-left: 20px; }
 .todo li { margin-bottom: 14px; max-width: 68ch; }
 .todo button { display: block; margin-top: 6px; }
+.substeps { margin: 4px 0 8px; padding-left: 20px; }
+.substeps li { margin-bottom: 2px; }
+.todo li.ticked::marker { color: var(--ok); }
+.todo li.ticked #restart-todo { color: var(--ok); font-weight: 600; }
 
 /* Watch */
 
@@ -331,8 +336,8 @@ pre {
   color: #fff;
 }
 
-.tv-caption { font-size: 13px; opacity: 0.85; }
-.tv-address { font: 600 28px/1.1 var(--pixel); color: var(--amber); user-select: all; }
+.tv-caption { font-size: 14px; opacity: 0.9; }
+.tv-address { font: 700 32px/1.1 var(--text); letter-spacing: 0.04em; color: var(--amber); user-select: all; }
 
 @media (max-width: 900px) {
   .flow { flex-wrap: wrap; justify-content: flex-start; gap: 8px 0; }
@@ -345,4 +350,4 @@ pre {
 }
 
 /* The pixel font joins "fi" into one shape; keep letters separate. Last, so font shorthands above cannot undo it. */
-body, button, input, select, .node .name, .num, .title, .tv-address { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+h1, h2, .node .name, .num, .title { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }

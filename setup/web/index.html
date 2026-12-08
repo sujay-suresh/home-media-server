@@ -15,7 +15,7 @@
     <a class="help" href="https://github.com/sujay-suresh/home-media-server/blob/main/docs/help.md" target="_blank" rel="noopener">Help</a>
   </header>
 
-  <section class="pipeline" aria-labelledby="pipeline-title">
+  <section class="pipeline" id="pipeline" aria-labelledby="pipeline-title">
     <h2 id="pipeline-title">How it fits together</h2>
     <p class="hint" id="pipeline-hint">Click any app to visit its official site.</p>
     <ol class="flow" id="flow"></ol>
@@ -33,9 +33,9 @@
         <p>Sort these out first so setup runs straight through. Tick each one as you go.</p>
         <ul class="prep">
           <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password for your media apps</strong></label>
-            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters and write it down.</p></li>
+            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters, don't use the ' character, and write it down.</p></li>
           <li><label><input type="checkbox" data-prep="space"> <strong>Make room</strong></label>
-            <p>About 20 GB for the apps, plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB.</p></li>
+            <p>About 30 GB for the apps (Docker Desktop is the biggest), plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB. The next step shows how much space is free.</p></li>
           <li><label><input type="checkbox" data-prep="tv"> <strong>Check your TV has the Jellyfin app</strong></label>
             <p>Search for Jellyfin in your TV's app store. It's free on Samsung (2021 or newer), LG, Android TV, Google TV, Fire TV and Roku. Older TVs can use a Fire TV Stick or Chromecast with Google TV instead. <a href="https://jellyfin.org/downloads/clients" target="_blank" rel="noopener">See every TV it works on</a></p></li>
           <li><label><input type="checkbox" data-prep="subs"> <strong>Make a free OpenSubtitles.com account</strong> <span class="tag">Optional</span></label>
@@ -68,11 +68,11 @@
               <option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option>
             </select>
           </label>
-          <label>Password for your media apps<span class="hint">8 or more characters. Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>Password for your media apps<span class="hint">8 or more characters, without the ' character. Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
           <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
           <label>OpenSubtitles.com username <span class="tag">Optional</span><input id="OPENSUBTITLES_USER" type="text" autocomplete="off" spellcheck="false"></label>
           <label>OpenSubtitles.com password<input id="OPENSUBTITLES_PASSWORD" type="password" autocomplete="off"></label>
-          <label class="check wide"><input type="checkbox" id="KEEP_AWAKE" checked> Stop this PC sleeping while plugged in, so the TV can always reach it</label>
+          <label class="check wide"><input type="checkbox" id="KEEP_AWAKE" checked> Stop this PC sleeping while plugged in, even with a laptop lid closed, so the TV can always reach it</label>
           <label class="check wide"><input type="checkbox" id="SET_PRIVATE" checked> Mark my home network as private, so the TV can see this PC</label>
         </div>
         <div class="message bad" id="problems" role="alert" hidden></div>
@@ -91,7 +91,7 @@
             <li>PowerShell runs the setup script (<code>install.ps1</code>) out of sight. It downloads Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from their official sources and installs them.</li>
             <li>It signs each app in with your login, links them together and sets up subtitles. The apps above light up as each one is done.</li>
           </ol>
-          <p>Takes 10 to 20 minutes. Keep this page open and the PC plugged in.</p>
+          <p>This part takes 10 to 20 minutes. Allow about an hour in all, as most PCs need one restart for Docker Desktop. Keep this page open and the PC plugged in.</p>
         </div>
         <div class="message" id="install-message" hidden></div>
         <p class="now" id="now" hidden><span class="blink" aria-hidden="true"></span><span id="now-text"></span></p>
@@ -104,13 +104,20 @@
     <li class="step" data-step="restart">
       <button class="step-head" type="button"><span class="num">4</span><span class="title">Restart</span><span class="summary"></span></button>
       <div class="step-body">
-        <p id="restart-text">Docker Desktop needs a restart before it works.</p>
+        <p>Docker Desktop, which runs Seerr, Bazarr and FlareSolverr, needs one restart before it works. It is free for home use.</p>
         <ol class="todo">
-          <li>Restart this PC. This page comes back by itself after you sign in.
+          <li id="restart-item"><span id="restart-todo">Restart this PC. This page comes back by itself after you sign in.</span>
             <button type="button" id="restart">Restart now</button></li>
-          <li>Open Docker Desktop and accept its terms. You can skip signing in. Wait until it says the engine is running.
+          <li>Open Docker Desktop and get past its first screens:
+            <ul class="substeps">
+              <li>Click <strong>Accept</strong> on the agreement.</li>
+              <li>If it asks you to sign in, choose <strong>Continue without signing in</strong> or <strong>Skip</strong>.</li>
+              <li>Click <strong>Skip</strong> on any questions about your work.</li>
+              <li>Wait until the bottom left says <strong>Engine running</strong>. The first time takes a few minutes.</li>
+            </ul>
+            If it shows an error about WSL or virtualisation, restart once more. If the error stays, see <a href="https://github.com/sujay-suresh/home-media-server/blob/main/docs/help.md#docker-desktop-says-it-needs-wsl-or-virtualisation" target="_blank" rel="noopener">Help</a> or ask someone to help with that one step.
             <button type="button" id="open-docker">Open Docker Desktop</button></li>
-          <li>Finish setup. Connects the last three apps in a few minutes.
+          <li>Finish setup. Windows asks for permission again: click <strong>Yes</strong>. It connects the last three apps in a few minutes.
             <button class="primary" type="button" id="finish">Finish setup</button></li>
         </ol>
       </div>
@@ -124,13 +131,14 @@
           <span class="tv-caption">Server address for the Jellyfin app</span>
           <span class="tv-address" id="tv-address"></span>
         </div>
-        <p>On your TV, open <strong>Jellyfin</strong>, enter this address and log in as <strong id="done-user"></strong>. Phones and tablets use the same address in the Jellyfin app.</p>
+        <p>On your TV, open the <strong>Jellyfin</strong> app. It often finds this PC by itself: pick it from the list. If it doesn't, choose <strong>Add Server</strong> and type the address above with the remote. Then log in as <strong id="done-user">the username you chose</strong> with your password.</p>
+        <p>Phones and tablets use the same address in the Jellyfin app.</p>
         <p>To request a film or series from your phone, open <strong id="request-address"></strong> in its browser.</p>
         <div class="buttons">
           <a class="button primary" href="http://localhost:5055" target="_blank" rel="noopener">Request a film or series</a>
           <a class="button" href="http://localhost:8096" target="_blank" rel="noopener">Watch on this PC</a>
           <button type="button" id="check">Check everything</button>
-          <button type="button" class="quiet" id="repair">Run setup again</button>
+          <button type="button" class="quiet" id="repair">Repair: run setup again</button>
         </div>
         <pre id="check-output" hidden></pre>
       </div>

@@ -46,13 +46,13 @@ const HELPERS = [
 
 // Each install step, matched by the start of the name install.ps1 prints, and the apps it works on.
 const TASKS = [
-  { match: 'Installing apps', label: 'Installing the apps', apps: ['jellyfin', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent', 'docker'] },
+  { match: 'Installing apps', label: 'Installing the apps', apps: ['jellyfin', 'sonarr', 'radarr', 'prowlarr', 'qbittorrent'] },
   { match: 'Creating folders', label: 'Making your Movies, TV Shows and Downloads folders', apps: [] },
   { match: 'Setting up qBittorrent', label: 'Setting up downloads', apps: ['qbittorrent'] },
   { match: 'Starting Sonarr', label: 'Starting the film and series finders', apps: ['sonarr', 'radarr', 'prowlarr'] },
   { match: 'Setting up Sonarr', label: 'Connecting them to search sites and downloads', apps: ['sonarr', 'radarr', 'prowlarr'] },
   { match: 'Setting up Jellyfin', label: 'Setting up Jellyfin and your libraries', apps: ['jellyfin'] },
-  { match: 'Starting Seerr', label: 'Starting the Docker apps', apps: ['seerr', 'bazarr', 'flaresolverr'] },
+  { match: 'Starting Seerr', label: 'Starting the Docker apps', apps: ['docker', 'seerr', 'bazarr', 'flaresolverr'] },
   { match: 'Setting up Bazarr', label: 'Setting up subtitles', apps: ['bazarr'] },
   { match: 'Setting up Seerr', label: 'Setting up requests', apps: ['seerr'] },
 ];
@@ -176,7 +176,7 @@ function reachedStep() {
   if (info.installing) return 'install';
   if (stage === 'done') return 'watch';
   if (stage === 'restart') return 'restart';
-  if (info.installing || stage === 'installing' || stage === 'failed') return 'install';
+  if (stage === 'installing' || stage === 'failed') return 'install';
   if (info.answers.ADMIN_PASSWORD && info.answers.MEDIA_DIR) return 'install';
   if (localStorage.getItem('ready') === 'yes') return 'details';
   return 'ready';
@@ -236,9 +236,18 @@ function setupPrep() {
 
 async function showFreeSpace() {
   const folder = $('#MEDIA_DIR').value.trim();
-  if (!folder) { $('#space').textContent = ''; return; }
-  const { gb } = await api(`free?path=${encodeURIComponent(folder)}`);
-  $('#space').textContent = gb === null ? '' : `${gb} GB free on that drive.`;
+  const note = $('#space');
+  note.classList.remove('warn');
+  if (!folder) { note.textContent = ''; return; }
+  let gb = null;
+  try { ({ gb } = await api(`free?path=${encodeURIComponent(folder)}`)); } catch { gb = null; }
+  if (gb === null) { note.textContent = ''; return; }
+  if (gb < 50) {
+    note.classList.add('warn');
+    note.textContent = `Only ${gb} GB free on that drive. The apps need about 30 GB, which leaves room for very little. Choose a folder on another drive, or free up space first.`;
+  } else {
+    note.textContent = `${gb} GB free on that drive: room for the apps and about ${Math.floor((gb - 30) / 3)} films.`;
+  }
 }
 
 function fillDetails() {
@@ -327,7 +336,7 @@ async function install() {
   $('#finish').disabled = true;
   try {
     const result = await api('install', 'POST');
-    if (result.cancelled) lastMessage = 'Setup needs your permission to install the apps. Click Install, then Yes.';
+    if (result.cancelled) lastMessage = 'Setup needs your permission to install the apps. Click the button again, then Yes.';
     info = await api('state');
     openStep = 'install';
     redraw();
@@ -340,7 +349,13 @@ async function install() {
 /* ------------------------------------------------------------ 4. Restart and 5. Watch */
 
 function drawRestartAndWatch() {
-  if (info.state.stage === 'restart' && info.state.message) $('#restart-text').textContent = info.state.message;
+  // After the restart, tick it off so nobody restarts again.
+  const restarted = Boolean(info.restarted);
+  $('#restart-item').classList.toggle('ticked', restarted);
+  $('#restart-todo').textContent = restarted
+    ? 'Welcome back. The restart is done.'
+    : 'Restart this PC. This page comes back by itself after you sign in.';
+  $('#restart').hidden = restarted;
   const address = /^http:\/\/[\d.]+:8096$/.test(info.state.message || '')
     ? info.state.message
     : `http://${info.lanAddress || 'this-pc'}:8096`;
@@ -351,21 +366,39 @@ function drawRestartAndWatch() {
 
 async function runCheck() {
   const out = $('#check-output');
+  const stopped = 'The setup helper has stopped. Double-click Install.cmd and try again.';
+  let timer = null;
+  const stop = (text) => {
+    clearInterval(timer);
+    if (text) out.textContent = text;
+    $('#check').disabled = false;
+  };
   out.hidden = false;
   out.textContent = 'Starting...';
   $('#check').disabled = true;
-  await api('check', 'POST');
-  const timer = setInterval(async () => {
-    const { running, lines } = await api('check');
-    out.textContent = lines.join('\n');
-    out.scrollTop = out.scrollHeight;
-    if (!running) { clearInterval(timer); $('#check').disabled = false; }
+  try { await api('check', 'POST'); } catch { stop(stopped); return; }
+  timer = setInterval(async () => {
+    try {
+      const { running, lines } = await api('check');
+      out.textContent = lines.join('\n');
+      out.scrollTop = out.scrollHeight;
+      if (!running) stop();
+    } catch { stop(stopped); }
   }, 1500);
 }
 
 /* ------------------------------------------------------------ Wiring */
 
+/** Before installing, the steps come first so the next thing to do is on screen; after that, the live diagram does. */
+function placePipeline() {
+  const started = info.installing || info.state.stage !== 'new' || info.progress.length > 0;
+  const pipeline = $('#pipeline');
+  const anchor = started ? $('.top') : $('#steps');
+  if (anchor.nextElementSibling !== pipeline) anchor.after(pipeline);
+}
+
 function redraw() {
+  placePipeline();
   drawFlow();
   drawSteps();
   drawInstall();
@@ -387,7 +420,20 @@ function wire() {
   $('#MEDIA_DIR').addEventListener('change', showFreeSpace);
   $('#install').addEventListener('click', install);
   $('#finish').addEventListener('click', install);
-  $('#repair').addEventListener('click', () => { lastMessage = null; info.state = { stage: 'new', message: '' }; openStep = 'install'; install(); });
+  $('#repair').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    if (!button.dataset.armed) {
+      button.dataset.armed = 'yes';
+      button.textContent = 'Click again to repair. Windows will ask for permission';
+      return;
+    }
+    delete button.dataset.armed;
+    button.textContent = 'Repair: run setup again';
+    lastMessage = null;
+    info.state = { stage: 'repair', message: '' };
+    openStep = 'install';
+    install();
+  });
   $('#check').addEventListener('click', runCheck);
   $('#open-docker').addEventListener('click', async () => {
     const { opened } = await api('docker', 'POST');

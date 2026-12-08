@@ -7,6 +7,8 @@ Start by double-clicking **Start.cmd**. It starts anything that has stopped and 
 - Type the address by hand in the Jellyfin app, such as `http://192.168.1.20:8096`. The installer showed it at the end. To see it again, run Start.cmd or type `ipconfig` in PowerShell and use the **IPv4 Address**.
 - The PC's network must be set to **Private**: **Settings > Network & internet > Wi-Fi or Ethernet >** your network **> Private network**.
 - The PC must be on and Docker Desktop running.
+- Test from your phone's browser at the same address. If it will not load on shared Wi-Fi (a flat, student halls or a landlord's network), the network may stop devices seeing each other. This is called client or AP isolation. Ask whoever runs the Wi-Fi to turn it off, connect the PC to the router with a cable, or use your own router.
+- A laptop that went to sleep disappears from the TV. Keep it plugged in, and run setup again if you unticked the sleep option.
 
 ## I requested something and nothing happened
 
@@ -31,7 +33,21 @@ For some episodes no translated subtitle exists anywhere. Those lines stay untra
 
 ## Docker Desktop says it needs WSL or virtualisation
 
-Docker Desktop needs Windows' virtualisation switched on. Follow the link Docker Desktop shows. On most PCs, running `wsl --install` in PowerShell as administrator and restarting is enough.
+Docker Desktop needs a Windows feature called WSL, and virtualisation switched on in the PC's settings.
+
+1. Restart the PC once more and open Docker Desktop again. This fixes it on many PCs.
+2. Still there? Click the Start button, type **PowerShell**, right-click **Windows PowerShell** and choose **Run as administrator**. Click **Yes**, type `wsl --install`, press Enter, wait for it to finish, then restart.
+3. Still there? Virtualisation is switched off in the PC's startup settings (BIOS or UEFI). The steps differ for each make of PC: search for your PC's make and "enable virtualisation", or ask someone to help with this one step.
+
+## Windows will not open Install.cmd
+
+- **Windows protected your PC:** click **More info**, then **Run anyway**.
+- **Nothing happens:** make sure you extracted the ZIP first (right-click it, **Extract All**) and are opening Install.cmd from the extracted folder.
+- **Smart App Control blocked it:** Smart App Control on Windows 11 blocks scripts that are not from a registered publisher. Use the PowerShell route in the README instead.
+
+## The password is refused
+
+Passwords cannot contain the ' character (an apostrophe), as it is used to save your answers. Choose one without it.
 
 ## OpenSubtitles says the password is wrong
 

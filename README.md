@@ -49,7 +49,7 @@ Subtitles come in your chosen language. When characters speak a different langua
 
 ## Search sites
 
-It comes with public search sites built in, so requests work straight away. Some internet providers block these sites.
+It comes with 14 public search sites built in, so requests work straight away. They cover films and series from most countries, plus anime and Asian titles and Russian titles. Some internet providers block these sites.
 
 To change them:
 

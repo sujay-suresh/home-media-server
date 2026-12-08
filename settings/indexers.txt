@@ -1,8 +1,22 @@
 # Search sites added to Prowlarr by the installer, one per line (Prowlarr definition names).
 # Change these here before installing, or any time in Prowlarr under Indexers.
-knaben
-torrentdownload
+
+# General: films and series from most countries
 1337x
+Knaben
 limetorrents
 thepiratebay
+torrentdownload
+torrentdownloads
+extratorrent-st
 yts
+
+# Anime and Asian titles
+nyaasi
+animetosho-xyz
+acgrip
+bangumi-moe
+dmhy
+
+# Russian and Eastern European titles
+rutor

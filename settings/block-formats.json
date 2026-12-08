@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Block: 3D",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Block: 3D",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(3D|SBS|Half[ .-]?OU|Half[ .-]?SBS|HSBS|H-SBS)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Block: BR-DISK",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Block: BR-DISK",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(COMPLETE[ .-]?BLURAY|BD(25|50|66|100)|AVC|BDMV|ISO)\\b.*\\b(bluray|bd)\\b|\\bBR[ .-]?DISK\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Block: Upscaled",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Block: Upscaled",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(AI[ .-]?Upscale[d]?|Upscale[d]?|Regraded)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Block: Cam/TS/Screener",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Block: Cam/TS/Screener",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(CAM|HDCAM|TS|HDTS|TELESYNC|TC|TELECINE|SCR|SCREENER|DVDSCR|WEBSCR)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Block: Sample/Trailer",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Block: Sample/Trailer",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(sample|trailer)\\b"
+          }
+        ]
+      }
+    ]
+  }
+]

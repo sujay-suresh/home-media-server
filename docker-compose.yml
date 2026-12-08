@@ -1,0 +1,40 @@
+# The three apps that run in Docker. The others are normal Windows apps.
+# install.ps1 writes the .env file this reads; you should not need to edit either.
+# Versions are fixed so every install gets the same tested apps. Raise them together after testing.
+name: media-server
+
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "5055:5055"
+    volumes:
+      - ${USERPROFILE}/.jellyseerr:/app/config
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls374
+    container_name: bazarr
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      PUID: "1000"
+      PGID: "1000"
+    ports:
+      - "6767:6767"
+    volumes:
+      - ${USERPROFILE}/.bazarr:/config
+      - ${MEDIA_DIR}:/media
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+    container_name: flaresolverr
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "8191:8191"

@@ -1,0 +1,8 @@
+# Your answers and passwords. Never upload this file.
+.env
+install.log
+
+# Progress files the setup app reads
+setup-progress.log
+setup-state.json
+setup-server.json

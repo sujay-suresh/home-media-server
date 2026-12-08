@@ -1,0 +1,8 @@
+# Search sites added to Prowlarr by the installer, one per line (Prowlarr definition names).
+# Change these here before installing, or any time in Prowlarr under Indexers.
+knaben
+torrentdownload
+1337x
+limetorrents
+thepiratebay
+yts

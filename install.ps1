@@ -52,6 +52,8 @@ function Wait-Enter {
 }
 
 function Stop-Install($Text) {
+    # On the setup page the way to run setup again is its Try again button.
+    if ($Unattended) { $Text = $Text -creplace 'run Install\.cmd again', 'click Try again' -creplace 'Run Install\.cmd again', 'Click Try again' }
     Write-Host ''
     Write-Host $Text -ForegroundColor Red
     Add-ProgressLine 'FAIL' $Text
@@ -491,12 +493,15 @@ else { Write-Ok 'Other devices at home can reach Jellyfin and Seerr' }
 
 # A sleeping PC disappears from the TV.
 if (-not $cfg.Contains('KEEP_AWAKE')) {
-    $cfg.KEEP_AWAKE = if ((Read-Answer 'Stop this PC sleeping while plugged in, so the TV can always reach it (Y/N)' 'Y') -match '^[Yy]') { 'yes' } else { 'no' }
+    $cfg.KEEP_AWAKE = if ((Read-Answer 'Stop this PC sleeping while plugged in, even with a laptop lid closed, so the TV can always reach it (Y/N)' 'Y') -match '^[Yy]') { 'yes' } else { 'no' }
     Save-EnvFile $cfg
 }
 if ($cfg.KEEP_AWAKE -eq 'yes') {
     powercfg /change standby-timeout-ac 0
-    Write-Ok 'This PC stays awake while plugged in (the screen can still turn off)'
+    # Closing a laptop lid sleeps it too, whatever the timeout says. Desktops ignore this.
+    powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+    powercfg /setactive SCHEME_CURRENT
+    Write-Ok 'This PC stays awake while plugged in, even with the lid closed (the screen can still turn off)'
 }
 
 # ---------------------------------------------------------------- 6. Docker apps: Seerr, Bazarr, FlareSolverr

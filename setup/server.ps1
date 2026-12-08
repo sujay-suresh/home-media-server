@@ -97,7 +97,7 @@ function Save-Answers($Answers) {
     if ($next.SUBTITLE_LANGUAGE -cnotmatch '^[a-z]{2}$') { $problems.Add('Choose a subtitle language.') }
     if ($next.OPENSUBTITLES_USER -and -not $next.OPENSUBTITLES_PASSWORD) { $problems.Add('Enter your OpenSubtitles.com password, or clear the username.') }
     foreach ($k in $next.Keys) {
-        if ("$($next[$k])" -match "['\r\n]") { $problems.Add("Answers cannot contain the ' character (an apostrophe). Choose a password without it."); break }
+        if ("$($next[$k])" -match "['\r\n]") { $problems.Add("Answers cannot contain an apostrophe ('). Remove it from the username, password or folder."); break }
     }
     if ($problems.Count) { return , $problems.ToArray() }
     $lines = @('# Written by the setup page. Holds your answers and passwords: keep it private.')
@@ -138,11 +138,11 @@ function Get-ProgressLines {
     return , @($lines)
 }
 
-function Test-RestartedSinceSaved {
-    <# True when Windows has started again since setup last saved its stage, so a pending restart is done. #>
-    if (-not (Test-Path $StateFile)) { return $false }
-    if (-not $script:BootTime) { return $false }
-    return $script:BootTime -gt (Get-Item $StateFile).LastWriteTime
+function Test-RestartedSinceDocker {
+    <# True when Windows has restarted since Docker Desktop was installed, which is the restart it needs. #>
+    $dockerApp = "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+    if (-not $script:BootTime -or -not (Test-Path $dockerApp)) { return $false }
+    return $script:BootTime -gt (Get-Item $dockerApp).CreationTime
 }
 
 function Update-SignInShortcut($Stage) {
@@ -242,7 +242,8 @@ function Invoke-Request($Context) {
             return Send-Json $Context @{
                 state = $state; answers = Get-PublicAnswers; progress = Get-ProgressLines
                 installing = Test-Running $script:InstallProcess
-                restarted = $state.stage -eq 'restart' -and (Test-RestartedSinceSaved)
+                restarted = ('restart', 'docker' -contains $state.stage) -and (Test-RestartedSinceDocker)
+                systemFreeGb = Get-FreeGigabytes $env:SystemDrive
                 defaultMediaDir = Join-Path $env:USERPROFILE 'Videos'
                 lanAddress = $(try { Get-LanAddress } catch { $null })
             }

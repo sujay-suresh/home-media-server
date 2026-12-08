@@ -51,9 +51,14 @@ function Wait-Enter {
     if (-not $Unattended) { $null = Read-Host 'Press Enter to close' }
 }
 
+function Convert-ForPage($Text) {
+    <# On the setup page the way to run setup again is its Try again button. #>
+    if (-not $Unattended) { return $Text }
+    return $Text -creplace 'Restart the PC and run Install\.cmd again', 'Restart the PC, double-click Install.cmd, then click Try again' -creplace 'run Install\.cmd again', 'click Try again' -creplace 'Run Install\.cmd again', 'Click Try again'
+}
+
 function Stop-Install($Text) {
-    # On the setup page the way to run setup again is its Try again button.
-    if ($Unattended) { $Text = $Text -creplace 'run Install\.cmd again', 'click Try again' -creplace 'Run Install\.cmd again', 'Click Try again' }
+    $Text = Convert-ForPage $Text
     Write-Host ''
     Write-Host $Text -ForegroundColor Red
     Add-ProgressLine 'FAIL' $Text
@@ -239,7 +244,7 @@ else {
     }
     $dockerReady = $LASTEXITCODE -eq 0
     if ($dockerReady) { Write-Ok 'Docker Desktop is running' }
-    else { Write-Note 'Docker Desktop is not running yet. Open it once, accept its terms, then run Install.cmd again.' }
+    else { Write-Note 'Docker Desktop is not running yet. Open it and wait until it says Engine running.' }
 }
 
 Write-Step 'Creating folders'
@@ -507,11 +512,25 @@ if ($cfg.KEEP_AWAKE -eq 'yes') {
 # ---------------------------------------------------------------- 6. Docker apps: Seerr, Bazarr, FlareSolverr
 
 if (-not $dockerReady) {
+    # Docker Desktop needs one restart after it is installed. If that has happened, it only needs opening.
+    $dockerApp = "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+    $restartDone = $false
+    try {
+        $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+        $restartDone = (Test-Path $dockerApp) -and $boot -gt (Get-Item $dockerApp).CreationTime
+    } catch { }
     Write-Host ''
-    $message = 'Almost done. Restart the PC, open Docker Desktop once and accept its terms, then run setup again to finish Seerr and Bazarr.'
+    if ($restartDone) {
+        $stage = 'docker'
+        $message = (Convert-ForPage 'Docker Desktop is installed but not running yet. Open it, wait until it says Engine running, then run Install.cmd again. No need to restart again.') -creplace 'click Try again', 'click Finish setup'
+    }
+    else {
+        $stage = 'restart'
+        $message = 'Almost done. Restart the PC, open Docker Desktop once and accept its terms, then run setup again to finish Seerr and Bazarr.'
+    }
     Write-Host $message -ForegroundColor Yellow
     Add-ProgressLine 'NOTE' $message
-    Set-Stage 'restart' $message
+    Set-Stage $stage $message
     Wait-Enter
     exit 0
 }

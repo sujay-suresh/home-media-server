@@ -14,8 +14,8 @@ Runs on one Windows PC. One installer sets everything up; you do not need to kno
 ## Install
 
 1. On this page, click the green **Code** button, then **Download ZIP**.
-2. Open your **Downloads** folder, right-click the ZIP, choose **Extract All**, and extract it to `C:\media-server`. Keep it there: the apps use it after setup. Avoid **Documents** or **Desktop** if they sync to OneDrive, as your passwords are saved in this folder.
-3. Open `C:\media-server` and double-click **Install.cmd**. Windows may warn you, because this kit is not from a registered publisher:
+2. Open your **Downloads** folder, right-click the ZIP and choose **Extract All**. In the box, delete the path shown, type `C:\`, then click **Extract**. This makes the folder `C:\home-media-server-main`. Keep it there: the apps use it after setup. (Avoid **Documents** or **Desktop** if they sync to OneDrive, as your passwords are saved in this folder.)
+3. Open `C:\home-media-server-main` and double-click **Install.cmd**. With file extensions hidden it shows as **Install**, type **Windows Command Script**. Don't open **install.ps1**: that is the script itself and only opens as text. Windows may warn you, because this kit is not from a registered publisher:
    - **Windows protected your PC:** click **More info**, then **Run anyway**.
    - **Open File - Security Warning:** click **Run**.
 4. A setup page opens. Follow its steps from top to bottom. Click **Yes** when Windows asks for permission to install.
@@ -81,7 +81,7 @@ Double-click **Start.cmd**. It starts anything that has stopped and checks every
 1. In Docker Desktop, open **Containers** and delete **media-server**. Then open **Images** and delete the three images.
 2. Uninstall Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from **Settings > Apps**.
 3. Delete any of their shortcuts from your Startup folder (press **Win + R**, type `shell:startup`, press Enter).
-4. Turn sleep back on: **Settings > System > Power**. On a laptop, also set what closing the lid does: search Windows for **Change what closing the lid does**.
+4. Turn sleep back on: open **Settings > System > Power** (**Power & battery** on a laptop), then **Screen, sleep & hibernate timeouts**, and set **When plugged in, put my device to sleep after** back to 30 minutes. On a laptop, also search Windows for **Change what closing the lid does** and set **Plugged in** back to **Sleep**.
 5. Optional:
    - set your network back to **Public** in **Settings > Network & internet**
    - delete the firewall rules named **Jellyfin Server (LAN)**, **Jellyfin Discovery (LAN)** and **Seerr (LAN)**

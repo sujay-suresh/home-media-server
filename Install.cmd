@@ -6,8 +6,9 @@ if not exist "%~dp0setup\server.ps1" (
   echo   Setup cannot start from inside the ZIP file.
   echo.
   echo   1. Close this window.
-  echo   2. Right-click the ZIP you downloaded and choose Extract All, then Extract.
-  echo   3. Open the new folder that appears and double-click Install.cmd there.
+  echo   2. Right-click the ZIP you downloaded and choose Extract All.
+  echo      In the box, type C:\ as the place to extract to, then click Extract.
+  echo   3. Open the folder C:\home-media-server-main and double-click Install.cmd there.
   echo.
   pause
   exit /b 1

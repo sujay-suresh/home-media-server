@@ -8,7 +8,7 @@ Start by double-clicking **Start.cmd**. It starts anything that has stopped and 
 - The PC's network must be set to **Private**: **Settings > Network & internet > Wi-Fi or Ethernet >** your network **> Private network**.
 - The PC must be on and Docker Desktop running.
 - Test from your phone's browser at the same address. If it will not load on shared Wi-Fi (a flat, student halls or a landlord's network), the network may stop devices seeing each other. This is called client or AP isolation. Ask whoever runs the Wi-Fi to turn it off, connect the PC to the router with a cable, or use your own router.
-- A laptop that went to sleep disappears from the TV. Keep it plugged in, and run setup again if you unticked the sleep option.
+- A laptop that went to sleep disappears from the TV. Keep it plugged in. If you unticked the sleep option during setup: in the setup folder, right-click `.env`, choose **Open with > Notepad**, delete the `KEEP_AWAKE` line, save, then double-click **Install.cmd** and click **Repair: run setup again**.
 
 ## I requested something and nothing happened
 
@@ -31,6 +31,12 @@ Some shows have scenes in made-up or foreign languages. Their translations come 
 
 For some episodes no translated subtitle exists anywhere. Those lines stay untranslated.
 
+## The setup page keeps asking me to restart
+
+Use **Restart** from the Start menu, not **Shut down**. Windows' fast startup means a shut down and power on does not count as a restart.
+
+If the page says Docker Desktop isn't running yet, you don't need to restart again: open Docker Desktop, wait until it says **Engine running**, then click **Finish setup**.
+
 ## Docker Desktop says it needs WSL or virtualisation
 
 Docker Desktop needs a Windows feature called WSL, and virtualisation switched on in the PC's settings.
@@ -42,12 +48,13 @@ Docker Desktop needs a Windows feature called WSL, and virtualisation switched o
 ## Windows will not open Install.cmd
 
 - **Windows protected your PC:** click **More info**, then **Run anyway**.
-- **Nothing happens:** make sure you extracted the ZIP first (right-click it, **Extract All**) and are opening Install.cmd from the extracted folder.
+- **Nothing happens, or a message says to extract:** extract the ZIP first (right-click it, **Extract All**, type `C:\`, **Extract**), then open `C:\home-media-server-main` and double-click **Install.cmd** there.
+- **A text file opens:** you opened **install.ps1**. Close it and double-click **Install.cmd** (type **Windows Command Script**) instead.
 - **Smart App Control blocked it:** Smart App Control on Windows 11 blocks scripts that are not from a registered publisher. Use the PowerShell route in the README instead.
 
 ## The password is refused
 
-Passwords cannot contain the ' character (an apostrophe), as it is used to save your answers. Choose one without it.
+Usernames, passwords and folders cannot contain an apostrophe ('), as it is used to save your answers. Choose ones without it.
 
 ## OpenSubtitles says the password is wrong
 

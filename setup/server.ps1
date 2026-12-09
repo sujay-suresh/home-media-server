@@ -103,6 +103,7 @@ function Save-Answers($Answers) {
     $lines = @('# Written by the setup page. Holds your answers and passwords: keep it private.')
     foreach ($k in $next.Keys) { $lines += "$k='$($next[$k])'" }
     [IO.File]::WriteAllLines($EnvFile, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
+    Protect-PrivateFile $EnvFile
     return , @()
 }
 

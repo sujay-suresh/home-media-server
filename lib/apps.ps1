@@ -109,3 +109,15 @@ function Get-LanAddress {
     (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } |
         Select-Object -First 1).IPv4Address.IPAddress
 }
+
+function Protect-PrivateFile($Path) {
+    <# Lets only the person signed in to this PC, administrators and Windows itself read a file of passwords. #>
+    $accounts = @('*S-1-5-18', '*S-1-5-32-544', "*$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)")
+    # When setup runs as a different administrator, keep access for whoever is signed in at the screen.
+    $console = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
+    if ($console) {
+        try { $accounts += '*' + (New-Object Security.Principal.NTAccount $console).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
+    }
+    $grants = foreach ($a in ($accounts | Select-Object -Unique)) { '/grant:r'; "${a}:(F)" }
+    $null = & icacls $Path /inheritance:r @grants 2>&1
+}

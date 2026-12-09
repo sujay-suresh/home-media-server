@@ -82,6 +82,7 @@ function Save-EnvFile($Values) {
     foreach ($key in $Values.Keys) { $lines += "$key='$($Values[$key])'" }
     # UTF-8 without a byte-order mark keeps accented names and passwords intact.
     [IO.File]::WriteAllLines($EnvFile, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
+    Protect-PrivateFile $EnvFile
 }
 
 function Read-Answer($Question, $Default) {

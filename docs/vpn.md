@@ -1,6 +1,8 @@
 # Using a VPN (optional)
 
-A VPN hides what you download from your internet provider. The media server works the same with or without one.
+A VPN encrypts the traffic between your PC and the VPN provider. Your internet provider can still see that you use a VPN and how much data passes through it, but not what is inside.
+
+You do not need one to install or use the media server. It works the same with or without one, and you can add it at any time after setup.
 
 ## 1. Pick a VPN that allows downloads
 
@@ -16,7 +18,7 @@ Proton VPN's **free** plan does not allow P2P, so downloads will not work throug
 
 In Proton VPN, pick a server marked with the **P2P** arrows icon.
 
-## 3. Tie qBittorrent to the VPN (recommended)
+## 3. Tie qBittorrent to the VPN (optional)
 
 This stops downloads completely whenever the VPN is off.
 

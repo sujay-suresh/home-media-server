@@ -4,7 +4,8 @@ Start by double-clicking **Start.cmd**. It starts anything that has stopped and 
 
 ## The TV or phone cannot find Jellyfin
 
-- Type the address by hand in the Jellyfin app, such as `http://192.168.1.20:8096`. The installer showed it at the end. To see it again, run Start.cmd or type `ipconfig` in PowerShell and use the **IPv4 Address**.
+- Type the address by hand in the Jellyfin app, such as `192.168.1.20:8096`. To see it again, double-click **Install.cmd**: it is on the last step.
+- If you clicked **Cancel** on a Windows Security Alert, Windows now blocks that app. Search Windows for **Allow an app through Windows Firewall**, click **Change settings**, and tick **Private** for Jellyfin, qBittorrent and Docker Desktop Backend.
 - The PC's network must be set to **Private**: **Settings > Network & internet > Wi-Fi or Ethernet >** your network **> Private network**.
 - The PC must be on and Docker Desktop running.
 - Test from your phone's browser at the same address. If it will not load on shared Wi-Fi (a flat, student halls or a landlord's network), the network may stop devices seeing each other. This is called client or AP isolation. Ask whoever runs the Wi-Fi to turn it off, connect the PC to the router with a cable, or use your own router.
@@ -50,7 +51,7 @@ Docker Desktop needs a Windows feature called WSL, and virtualisation switched o
 - **Windows protected your PC:** click **More info**, then **Run anyway**.
 - **Nothing happens, or a message says to extract:** extract the ZIP first (right-click it, **Extract All**, type `C:\`, **Extract**), then open `C:\home-media-server-main` and double-click **Install.cmd** there.
 - **A text file opens:** you opened **install.ps1**. Close it and double-click **Install.cmd** (type **Windows Command Script**) instead.
-- **Smart App Control blocked it:** Smart App Control on Windows 11 blocks scripts that are not from a registered publisher. Use the PowerShell route in the README instead.
+- **Smart App Control blocked it:** Smart App Control on Windows 11 blocks files downloaded from the internet that are not from a registered publisher. Delete the extracted folder, right-click the ZIP, choose **Properties**, tick **Unblock**, click **OK**, then extract it again.
 
 ## The password is refused
 

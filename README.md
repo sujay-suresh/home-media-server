@@ -14,11 +14,11 @@ Runs on one Windows PC. One installer sets everything up; you do not need to kno
 ## Install
 
 1. On this page, click the green **Code** button, then **Download ZIP**.
-2. Open your **Downloads** folder, right-click the ZIP and choose **Extract All**. In the box, delete the path shown, type `C:\`, then click **Extract**. This makes the folder `C:\home-media-server-main`. Keep it there: the apps use it after setup. (Avoid **Documents** or **Desktop** if they sync to OneDrive, as your passwords are saved in this folder.)
+2. Open your **Downloads** folder. Right-click the ZIP, choose **Properties**, tick **Unblock** at the bottom and click **OK**: this stops Windows warning about every file. Then right-click the ZIP again and choose **Extract All**. In the box, delete the path shown, type `C:\`, then click **Extract**. This makes the folder `C:\home-media-server-main`. Keep it there: the apps use it after setup. (Avoid **Documents** or **Desktop** if they sync to OneDrive, as your passwords are saved in this folder.)
 3. Open `C:\home-media-server-main` and double-click **Install.cmd**. With file extensions hidden it shows as **Install**, type **Windows Command Script**. Don't open **install.ps1**: that is the script itself and only opens as text. Windows may warn you, because this kit is not from a registered publisher:
    - **Windows protected your PC:** click **More info**, then **Run anyway**.
    - **Open File - Security Warning:** click **Run**.
-4. A setup page opens. Follow its steps from top to bottom. Click **Yes** when Windows asks for permission to install.
+4. A setup page opens. Follow its steps from top to bottom. Click **Yes** when Windows asks for permission to install, and **Allow access** if a Windows Security Alert asks about Jellyfin, qBittorrent or Docker.
 
 The page shows how the apps fit together and lights each one up as it is connected. It remembers where you got to: the first install needs one restart for Docker Desktop, and the page opens again by itself afterwards so you can finish.
 

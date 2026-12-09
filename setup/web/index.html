@@ -30,20 +30,20 @@
     <li class="step" data-step="ready">
       <button class="step-head" type="button"><span class="num">1</span><span class="title">Get ready</span><span class="summary"></span></button>
       <div class="step-body">
-        <p>Sort these out first so setup runs straight through. Tick each one as you go.</p>
+        <p>Check these before you start, so setup runs straight through.</p>
         <ul class="prep">
-          <li><label><input type="checkbox" data-prep="login"> <strong>Choose a username and password for your media apps</strong></label>
-            <p>Setup creates this new login in Jellyfin, Seerr, Sonarr, Radarr, Prowlarr and qBittorrent, so you only have one to remember. You'll type it on the TV to sign in to Jellyfin. It is not your Windows or email password. Use 8 or more characters, don't use an apostrophe ('), and write it down.</p></li>
-          <li><label><input type="checkbox" data-prep="space"> <strong>Make room</strong></label>
+          <li><strong>A Windows 10 or 11 PC that can stay switched on</strong>
+            <p>The TV can only play films while this PC is on. A laptop works if it stays plugged in.</p></li>
+          <li><strong>Enough free space</strong>
             <p>About 30 GB for the apps (Docker Desktop is the biggest), plus space for what you watch. A film is about 2 to 4 GB, an episode about 1 GB. The next step shows how much space is free.</p></li>
-          <li><label><input type="checkbox" data-prep="tv"> <strong>Check your TV has the Jellyfin app</strong></label>
+          <li><strong>A TV with the Jellyfin app, or a streaming stick that has it</strong>
             <p>Search for Jellyfin in your TV's app store. It's free on Samsung (2021 or newer), LG, Android TV, Google TV, Fire TV and Roku. Older TVs can use a Fire TV Stick or Chromecast with Google TV instead. <a href="https://jellyfin.org/downloads/clients" target="_blank" rel="noopener">See every TV it works on</a></p></li>
-          <li><label><input type="checkbox" data-prep="subs"> <strong>Make a free OpenSubtitles.com account</strong> <span class="tag">Optional</span></label>
-            <p>Finds more subtitles. Accounts from the old opensubtitles.org need a new password set on opensubtitles.com. <a href="https://www.opensubtitles.com/en/users/sign_up" target="_blank" rel="noopener">Create an account</a></p></li>
-          <li><label><input type="checkbox" data-prep="vpn"> <strong>Set up a VPN</strong> <span class="tag">Optional</span></label>
-            <p>Hides your downloads from your internet provider. You can do this later. <a href="https://github.com/sujay-suresh/home-media-server/blob/main/docs/vpn.md" target="_blank" rel="noopener">VPN guide</a></p></li>
+          <li><strong>A username and password for your media apps</strong>
+            <p>You'll choose them in the next step. Setup creates this one login in every app, and you'll type it on the TV. It is not your Windows or email password. Write it down.</p></li>
         </ul>
-        <div class="buttons"><button class="primary" id="ready-done" type="button">I'm ready</button></div>
+        <h3 class="sub">Optional: more subtitles</h3>
+        <p>A free <a href="https://www.opensubtitles.com/en/users/sign_up" target="_blank" rel="noopener">OpenSubtitles.com account</a> finds more subtitles. You can add it in the next step, or skip it and add it later.</p>
+        <div class="buttons"><button class="primary" id="ready-done" type="button">Continue</button></div>
       </div>
     </li>
 
@@ -53,12 +53,19 @@
       <form class="step-body" id="details" novalidate>
         <p>Saved on this PC only, in a private file next to the setup.</p>
         <div class="fields">
-          <label class="wide">Folder for films and series<span class="hint">Starts as the Videos folder of whoever is signed in to this PC. Setup makes Movies, TV Shows and Downloads inside it.</span>
+          <h3 class="sub wide">Where to keep films and series</h3>
+          <label class="wide">Media folder<span class="hint">Starts as the Videos folder of whoever is signed in to this PC. Setup makes Movies, TV Shows and Downloads inside it.</span>
             <span class="row"><input id="MEDIA_DIR" type="text" spellcheck="false"><button type="button" id="browse">Browse</button></span>
             <span class="hint" id="space"></span>
           </label>
-          <label>Username for your media apps<span class="hint">For Jellyfin on the TV, Seerr and the rest. Not your Windows login.</span><input id="ADMIN_USER" type="text" autocomplete="off" spellcheck="false"></label>
-          <label>Subtitle language
+
+          <h3 class="sub wide">Your login</h3>
+          <label class="wide">Username for your media apps<span class="hint">For Jellyfin on the TV, Seerr and the rest. Not your Windows login.</span><input id="ADMIN_USER" type="text" autocomplete="off" spellcheck="false"></label>
+          <label>Password for your media apps<span class="hint">8 or more characters, without an apostrophe ('). Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
+          <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
+
+          <h3 class="sub wide">Subtitles</h3>
+          <label class="wide">Subtitle language
             <select id="SUBTITLE_LANGUAGE">
               <option value="en">English</option><option value="fr">French</option><option value="de">German</option>
               <option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option>
@@ -68,12 +75,12 @@
               <option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option>
             </select>
           </label>
-          <label>Password for your media apps<span class="hint">8 or more characters, without an apostrophe ('). Not your Windows password.</span><input id="ADMIN_PASSWORD" type="password" autocomplete="new-password"></label>
-          <label>Type it again<input id="ADMIN_PASSWORD2" type="password" autocomplete="new-password"></label>
           <label>OpenSubtitles.com username <span class="tag">Optional</span><input id="OPENSUBTITLES_USER" type="text" autocomplete="off" spellcheck="false"></label>
           <label>OpenSubtitles.com password<input id="OPENSUBTITLES_PASSWORD" type="password" autocomplete="off"></label>
-          <label class="check wide"><input type="checkbox" id="KEEP_AWAKE" checked> Stop this PC sleeping while plugged in, even with a laptop lid closed, so the TV can always reach it</label>
-          <label class="check wide"><input type="checkbox" id="SET_PRIVATE" checked> Mark my home network as private, so the TV can see this PC</label>
+
+          <h3 class="sub wide">Windows settings this changes</h3>
+          <label class="check wide"><input type="checkbox" id="KEEP_AWAKE" checked> Keep this PC awake while plugged in, even with a laptop lid closed<span class="hint">If the PC sleeps, the TV loses the server until you wake it.</span></label>
+          <label class="check wide"><input type="checkbox" id="SET_PRIVATE" checked> Set my home network to Private<span class="hint">Windows only lets your TV and phone connect on a Private network. Leave this unticked on a shared or public network.</span></label>
         </div>
         <div class="message bad" id="problems" role="alert" hidden></div>
         <div class="buttons"><button class="primary" type="submit">Save</button></div>

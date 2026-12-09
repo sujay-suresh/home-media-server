@@ -2,7 +2,7 @@
  * Setup page logic. The page asks server.ps1 for the current state every two seconds and redraws:
  * the pipeline lights up as install.ps1 reaches each app, and the steps open one at a time.
  * install.ps1's own record (setup-state.json) decides how far setup has got, so this page and the
- * command-line route always agree. Ticks in "Get ready" are kept in the browser.
+ * command-line route always agree.
  */
 
 const KEY = (() => {
@@ -207,9 +207,6 @@ function drawSteps() {
     li.querySelector('.step-head').disabled = i > at || busy || (i < at && at > STEPS.indexOf('install'));
   }
 
-  // A finished "Get ready" shows every item ticked.
-  if (at > 0) for (const box of $$('[data-prep]')) box.checked = true;
-
   const a = info.answers;
   $('[data-step="ready"] .summary').textContent = at > 0 ? 'Ready' : '';
   $('[data-step="details"] .summary').textContent = a.ADMIN_USER ? `${a.ADMIN_USER}, saving to ${a.MEDIA_DIR}` : '';
@@ -227,17 +224,7 @@ function drawSteps() {
 /* ------------------------------------------------------------ 1. Get ready */
 
 function setupPrep() {
-  const ticked = JSON.parse(localStorage.getItem('prep') || '{}');
-  for (const box of $$('[data-prep]')) {
-    box.checked = Boolean(ticked[box.dataset.prep]);
-    box.addEventListener('change', () => {
-      ticked[box.dataset.prep] = box.checked;
-      localStorage.setItem('prep', JSON.stringify(ticked));
-    });
-  }
   $('#ready-done').addEventListener('click', () => {
-    for (const box of $$('[data-prep]')) { box.checked = true; ticked[box.dataset.prep] = true; }
-    localStorage.setItem('prep', JSON.stringify(ticked));
     localStorage.setItem('ready', 'yes');
     openStep = 'details';
     redraw();

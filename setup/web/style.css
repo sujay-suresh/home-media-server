@@ -257,8 +257,11 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--teal); v
 .prep { list-style: none; margin: 0; padding: 0; }
 .prep li { padding: 10px 0; border-top: 1px dashed var(--line); }
 .prep li:first-child { border-top: 0; padding-top: 0; }
-.prep label { cursor: pointer; }
-.prep p { margin: 2px 0 0 26px; color: var(--muted); font-size: 14px; }
+.prep p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.sub { margin: 18px 0 4px; font-size: 15px; }
+.fields .sub { margin: 10px 0 -6px; }
+.fields .sub:first-child { margin-top: 0; }
+label.check .hint { margin-left: 26px; }
 
 /* Your details */
 

@@ -90,6 +90,7 @@
             <li>Windows asks if PowerShell can make changes. Click <strong>Yes</strong>.</li>
             <li>PowerShell, which is part of Windows, runs the setup script (<code>install.ps1</code>) in the background, so you won't see a window. It downloads Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from their official sources and installs them.</li>
             <li>It signs each app in with your login, links them together and sets up subtitles. The apps above light up as each one is done.</li>
+            <li>If a <strong>Windows Security Alert</strong> asks about Jellyfin, qBittorrent or Docker, click <strong>Allow access</strong>. Otherwise your TV can't reach this PC.</li>
           </ol>
           <p>This part takes 10 to 20 minutes. Allow about an hour in all, as most PCs need one restart for Docker Desktop. Keep this page open and the PC plugged in.</p>
         </div>
@@ -133,7 +134,8 @@
           <span class="tv-address" id="tv-address"></span>
         </div>
         <p>On your TV, open the <strong>Jellyfin</strong> app. It often finds this PC by itself: pick it from the list. If it doesn't, choose <strong>Add Server</strong> and type the address above with the remote. You can leave out <strong>http://</strong>. Then log in as <strong id="done-user">the username you chose</strong> with your password.</p>
-        <p>Phones and tablets use the same address in the Jellyfin app.</p>
+        <p>Phones and tablets use the same address in the Jellyfin app. They need to be on your home Wi-Fi.</p>
+        <p>Your library starts empty. Request something first: most films and episodes appear within an hour.</p>
         <p>To request a film or series from your phone, open <strong id="request-address"></strong> in its browser and log in with the same username and password. Add it to your phone's home screen so you don't need to type it again.</p>
         <div class="buttons">
           <a class="button primary" href="http://localhost:5055" target="_blank" rel="noopener">Request a film or series</a>

@@ -183,13 +183,16 @@ function reachedStep() {
 }
 
 let shownStep = null;
+let lastReached = null;
 
 function drawSteps() {
   const reached = reachedStep();
   const at = STEPS.indexOf(reached);
   if (['restart', 'docker'].includes(info.state.stage)) localStorage.setItem('restart', 'yes');
   const busy = info.installing;
-  if (!openStep || STEPS.indexOf(openStep) > at || busy) openStep = reached;
+  // Open the furthest step whenever setup moves on, such as when an install run finishes.
+  if (!openStep || STEPS.indexOf(openStep) > at || busy || reached !== lastReached) openStep = reached;
+  lastReached = reached;
 
   for (const li of $$('.step')) {
     const step = li.dataset.step;
@@ -340,7 +343,11 @@ function drawInstall() {
     return;
   }
   if (lastMessage) { setMessage('', lastMessage); return; }
-  if (stage === 'failed' || failed) {
+  const finished = ['restart', 'docker', 'done'].includes(stage);
+  $('#install').hidden = finished;
+  if (finished) {
+    setMessage('', stage === 'done' ? 'Installed and connected.' : 'Installed. Carry on with the Restart step below.');
+  } else if (stage === 'failed' || failed) {
     $('#install').textContent = 'Try again';
     setMessage('bad', `${message || detail} Anything already done is kept when you try again.`);
   } else if (stage === 'installing') {
@@ -379,7 +386,7 @@ function drawRestartAndWatch() {
   $('#restart-item').classList.toggle('ticked', restarted);
   $('#restart-todo').textContent = restarted
     ? 'Welcome back. The restart is done.'
-    : 'Restart this PC: use Restart, not Shut down. This page comes back by itself after you sign in. If Windows asks whether to run Install.cmd, click Run.';
+    : 'Restart this PC: use Restart, not Shut down. This page comes back by itself after you sign in. If Windows asks whether to run Install.cmd, click Run (or More info, then Run anyway).';
   $('#restart').hidden = restarted;
   const waiting = info.state.stage === 'docker';
   const box = $('#restart-message');
@@ -481,11 +488,20 @@ function wire() {
     if (!button.dataset.armed) {
       button.dataset.armed = 'yes';
       button.textContent = 'Click again to restart now';
+      setTimeout(() => {
+        if (button.disabled) return;
+        delete button.dataset.armed;
+        button.textContent = 'Restart now';
+      }, 6000);
       return;
     }
     button.disabled = true;
-    const { restarting } = await api('restart', 'POST');
-    button.textContent = restarting ? 'Restarting in 10 seconds' : 'Could not restart. Use the Start menu instead.';
+    try {
+      const { restarting } = await api('restart', 'POST');
+      button.textContent = restarting ? 'Restarting in 10 seconds' : 'Could not restart. Use Restart from the Start menu instead.';
+    } catch {
+      button.textContent = 'Setup has stopped. Use Restart from the Start menu instead.';
+    }
   });
 }
 

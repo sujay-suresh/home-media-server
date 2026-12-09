@@ -231,6 +231,9 @@ if (-not (Get-DockerExe) -and -not (Test-Path "$env:ProgramFiles\Docker\Docker\D
     Assert-Winget
     Write-Note 'Installing Docker Desktop (runs Seerr, Bazarr and FlareSolverr)...'
     winget install -e --id Docker.DockerDesktop --silent --accept-package-agreements --accept-source-agreements
+    if (-not (Test-Path "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe")) {
+        Stop-Install 'Docker Desktop did not install. Run Install.cmd again; if it fails twice, install it from docker.com/products/docker-desktop.'
+    }
     Write-Note 'Docker Desktop needs a restart before it works. Setup carries on with the other apps now.'
 }
 else {
@@ -600,7 +603,7 @@ if (-not $public.initialized) {
     $ss = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $null = Invoke-Api -Method Post -Url "$sr/auth/jellyfin" -Session $ss -Body @{
         username = $user; password = $pass; hostname = 'host.docker.internal'; port = 8096; useSsl = $false; urlBase = ''
-        email = "$user@media.local"; serverType = 2 }
+        email = "$(if ($user -replace '[^A-Za-z0-9._-]', '') { $user -replace '[^A-Za-z0-9._-]', '' } else { 'admin' })@media.local"; serverType = 2 }
     $libs = @(Invoke-Api -Url "$sr/settings/jellyfin/library?sync=true" -Session $ss)
     $null = Invoke-Api -Url "$sr/settings/jellyfin/library?enable=$(($libs.id) -join ',')" -Session $ss
     foreach ($app in @(@('sonarr', 'Sonarr', 8989, $keys.Sonarr, $tvDir), @('radarr', 'Radarr', 7878, $keys.Radarr, $movieDir))) {

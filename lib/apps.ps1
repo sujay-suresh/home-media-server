@@ -4,15 +4,15 @@
 #>
 
 $WindowsApps = @(
-    [pscustomobject]@{ Name = 'Jellyfin'; WingetId = 'Jellyfin.Server'; Exe = 'C:\Program Files\Jellyfin\Server\jellyfin.exe'
+    [pscustomobject]@{ Name = 'Jellyfin'; WingetId = 'Jellyfin.Server'; Exe = "$env:ProgramFiles\Jellyfin\Server\jellyfin.exe"
         Service = 'JellyfinServer'; TrayExe = 'Jellyfin.Windows.Tray.exe'; TrayArgs = ''; Url = 'http://127.0.0.1:8096/health' }
-    [pscustomobject]@{ Name = 'Sonarr'; WingetId = 'TeamSonarr.Sonarr'; Exe = 'C:\ProgramData\Sonarr\bin\Sonarr.exe'
+    [pscustomobject]@{ Name = 'Sonarr'; WingetId = 'TeamSonarr.Sonarr'; Exe = "$env:ProgramData\Sonarr\bin\Sonarr.exe"
         Service = 'Sonarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:8989/ping' }
-    [pscustomobject]@{ Name = 'Radarr'; WingetId = 'TeamRadarr.Radarr'; Exe = 'C:\ProgramData\Radarr\bin\Radarr.exe'
+    [pscustomobject]@{ Name = 'Radarr'; WingetId = 'TeamRadarr.Radarr'; Exe = "$env:ProgramData\Radarr\bin\Radarr.exe"
         Service = 'Radarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:7878/ping' }
-    [pscustomobject]@{ Name = 'Prowlarr'; WingetId = 'TeamProwlarr.Prowlarr'; Exe = 'C:\ProgramData\Prowlarr\bin\Prowlarr.exe'
+    [pscustomobject]@{ Name = 'Prowlarr'; WingetId = 'TeamProwlarr.Prowlarr'; Exe = "$env:ProgramData\Prowlarr\bin\Prowlarr.exe"
         Service = 'Prowlarr'; TrayExe = ''; TrayArgs = '/icon'; Url = 'http://127.0.0.1:9696/ping' }
-    [pscustomobject]@{ Name = 'qBittorrent'; WingetId = 'qBittorrent.qBittorrent'; Exe = 'C:\Program Files\qBittorrent\qbittorrent.exe'
+    [pscustomobject]@{ Name = 'qBittorrent'; WingetId = 'qBittorrent.qBittorrent'; Exe = "$env:ProgramFiles\qBittorrent\qbittorrent.exe"
         Service = ''; TrayExe = ''; TrayArgs = ''; Url = 'http://127.0.0.1:8080' }
 )
 

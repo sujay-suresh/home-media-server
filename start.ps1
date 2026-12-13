@@ -71,7 +71,7 @@ foreach ($name in $checks.Keys) {
 }
 
 function Invoke-App($Name, $Port, $Path, $Method = 'GET', $Body = $null) {
-    $key = ([xml](Get-Content "C:\ProgramData\$Name\config.xml" -Raw)).Config.ApiKey
+    $key = ([xml](Get-Content "$env:ProgramData\$Name\config.xml" -Raw)).Config.ApiKey
     $request = @{
         Uri = "http://127.0.0.1:$Port/api/$Path"; Method = $Method
         Headers = @{ 'X-Api-Key' = $key }; TimeoutSec = 180; UseBasicParsing = $true

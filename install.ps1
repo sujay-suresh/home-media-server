@@ -123,7 +123,7 @@ function Set-Field($Item, $Name, $Value) {
 function Set-Prop($Item, $Name, $Value) { $Item | Add-Member -NotePropertyName $Name -NotePropertyValue $Value -Force }
 
 function Get-ArrKey($App) {
-    $file = "C:\ProgramData\$App\config.xml"
+    $file = "$env:ProgramData\$App\config.xml"
     for ($i = 0; $i -lt 40 -and -not (Test-Path $file); $i++) { Start-Sleep 3 }
     return ([xml](Get-Content $file -Raw)).Config.ApiKey
 }

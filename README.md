@@ -1,148 +1,179 @@
-# Home media server
+# Home Media Server
 
-Request a film or series from your phone or PC. It downloads, gets subtitles that are in sync, and appears in your library. Watch it on your TV, phone or tablet with Jellyfin.
+Home Media Server is a setup kit for [Jellyfin](https://jellyfin.org) on Windows. It installs Jellyfin and the apps that find, download and subtitle your films and series. Then it connects the apps to each other.
 
-Everything runs on one Windows PC. The installer downloads the apps and connects them for you.
+You request a film or series from your phone or PC. The apps download it, get the subtitles and add it to your library. You watch it in Jellyfin on your TV, phone or tablet.
 
-To get started:
+## Features
 
-1. Check your PC has what it needs (below).
-2. Download and extract the ZIP.
-3. Open **Install.cmd**.
-4. Follow the setup page.
+- Installs and connects all the apps from one setup page.
+- Requests from any phone or PC on your home network.
+- Automatically downloads, sorts and renames films and series.
+- Automatically downloads subtitles in your language and syncs them.
+- Adds translated subtitles for scenes in other languages, when they are available.
+- Starts the apps when you sign in, and opens them again if they close.
+- Can be run again at any time to repair the setup.
 
-You don't need to open PowerShell, install Docker yourself or edit any settings files.
+## Prerequisites
 
-## What you need
+- A PC with Windows 10 or 11. The PC must stay on and plugged in.
+- 30 GB of free space for the apps, and more space for your films and series.
+- A TV, phone or tablet on the same home network as the PC.
+- About one hour, which includes one restart.
 
-- A Windows 10 or 11 PC that stays switched on and plugged in. A laptop works if it stays plugged in; setup stops it sleeping, even with the lid closed.
-- About 30 GB free for the apps (Docker Desktop is the biggest), plus space for your films and series
-- A TV, phone or tablet on the same home network as the PC
-- About an hour, including one restart
+## Installation
 
-## Install
+### 1. Download the kit
 
-1. **Download.** On this page, click the green **Code** button, then **Download ZIP**.
-2. **Extract.** Open your **Downloads** folder. Right-click the ZIP, choose **Properties**, tick **Unblock** at the bottom and click **OK**. Then right-click the ZIP again and choose **Extract All**. In the box, delete the path shown, type `C:\`, then click **Extract**. This makes the folder `C:\home-media-server-main`. Keep it there: the apps use it after setup. (Avoid **Documents** or **Desktop** if they sync to OneDrive, as your passwords are saved in this folder.)
-3. **Open the installer.** Open `C:\home-media-server-main` and double-click **Install.cmd**. With file extensions hidden it shows as **Install**, type **Windows Command Script**. Don't open **install.ps1**: that is the script Install.cmd runs behind the scenes.
-4. **Follow the setup page.** It opens in your browser. Enter your details and click **Install**. Click **Yes** when Windows asks for permission, and **Allow access** if a Windows Security Alert asks about Jellyfin, qBittorrent or Docker.
-5. **Restart and finish setup.** The first install needs one restart for Docker Desktop. The setup page opens again by itself afterwards. Open Docker Desktop, wait until it says **Engine running**, then click **Finish setup**.
+1. On this page, click **Code**, then click **Download ZIP**.
+2. Open your **Downloads** folder.
+3. Right-click the ZIP file and click **Properties**.
+4. Select **Unblock**, then click **OK**.
+5. Right-click the ZIP file and click **Extract All**.
+6. Replace the path with `C:\`, then click **Extract**.
 
-### Why Windows warns you
+The kit is now in `C:\home-media-server-main`.
 
-This kit is a set of scripts, not a signed program, so Windows does not know who made it. Ticking **Unblock** in step 2 stops it warning about every file. If you skipped that, you may see:
+> **Note:** Do not move or delete this folder after the installation. The apps use it. Do not put it in a folder that syncs to OneDrive, because it contains your passwords.
 
-- **Windows protected your PC:** click **More info**, then **Run anyway**.
+### 2. Run the installer
+
+1. Open `C:\home-media-server-main`.
+2. Double-click **Install.cmd**. The setup page opens.
+3. Enter your details, then click **Save**.
+4. Click **Install**.
+5. When Windows asks for permission, click **Yes**.
+6. If a Windows Security Alert opens, click **Allow access**.
+
+### 3. Restart and finish
+
+1. When the setup page tells you to, restart the PC. The setup page opens again after you sign in.
+2. Open Docker Desktop and accept the agreement.
+3. Wait until Docker Desktop shows **Engine running**.
+4. On the setup page, click **Finish setup**.
+
+To install the apps yourself or use PowerShell, see [Advanced setup](docs/advanced.md).
+
+### Windows warnings
+
+Windows shows a warning because the scripts in this kit are not signed. You can read each script in this repository before you run it.
+
+- **Windows protected your PC:** click **More info**, then click **Run anyway**.
 - **Open File - Security Warning:** click **Run**.
 
-Every script is plain text you can read in this repository before running it. The apps themselves come from their official sources.
+### Changes to your PC
 
-### What setup changes on your PC
+The installer makes these changes:
 
-So the TV can reach it, setup:
+- It installs Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop.
+- It adds three firewall rules, so that devices on your home network can connect to Jellyfin and Seerr.
+- It adds a scheduled task that starts the apps. This is optional.
+- It sets your home network to **Private**. This is optional.
+- It stops the PC from sleeping while it is plugged in. This is optional.
 
-- installs Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop, which start with Windows
-- sets your home network to **Private** if it is not (you can untick this)
-- stops the PC sleeping while plugged in, even with a laptop lid closed (you can untick this)
-- adds three firewall rules that let devices on your home network reach Jellyfin and Seerr
+To reverse these changes, see [Uninstall](#uninstall).
 
-**Remove** below undoes all of it.
+## Usage
 
-## Watch on your TV
+| Task | App | Address |
+| --- | --- | --- |
+| Request a film or series | Seerr | `http://localhost:5055` |
+| Watch on this PC | Jellyfin | `http://localhost:8096` |
+| Watch on a TV, phone or tablet | Jellyfin app | `http://<PC address>:8096` |
 
-1. On the TV, open its app store and install **Jellyfin**. It is free.
-2. Open it. It often finds the PC by itself: pick it from the list. If not, choose **Add Server** and enter the address shown on the setup page's last step, such as `http://192.168.1.20:8096`.
-3. Log in with the username and password you chose.
+The last step of the setup page shows the address of your PC, for example `192.168.1.20`. Use the username and password that you chose during the installation.
 
-Jellyfin is free on Samsung (2021 or newer), LG, Android TV and Google TV, Amazon Fire TV and Roku. Find your TV at [jellyfin.org/downloads/clients](https://jellyfin.org/downloads/clients). If your TV is older or has no Jellyfin app, plug in a streaming stick that does, such as a Fire TV Stick or Chromecast with Google TV.
+### Watch on a TV
 
-Phones and tablets: install **Jellyfin** from the App Store or Google Play and use the same address.
+1. Install the **Jellyfin** app from the app store on your TV.
+2. Open the app and select your server.
+3. If the app does not find the server, select **Add Server** and enter the address.
+4. Sign in.
 
-## Everyday use
+For the list of supported devices, see [Jellyfin clients](https://jellyfin.org/downloads/clients). If your TV does not have the app, use a streaming device that does.
 
-You only need two apps day to day: **Seerr** to request, and **Jellyfin** to watch.
+### Automatic start
 
-| To | Do this |
-|---|---|
-| Request a film or series | Open **Seerr**: http://localhost:5055, or on your phone the address shown on the setup page's last step, such as `http://192.168.1.20:5055` |
-| Watch on this PC | Open **Jellyfin**: http://localhost:8096 |
-| Watch on a TV, phone or tablet | Open the **Jellyfin** app |
-| Start the server and check it works | Double-click **Start.cmd** |
+Windows starts the apps when you sign in. A scheduled task named **Home Media Server** then checks them every 5 minutes and opens any app that is closed. Jellyfin can also run as a Windows service, which starts before you sign in.
 
-Log in everywhere with the username and password you chose during install. Keep the PC on and connected to your home network while you watch.
+The task also opens an app that you closed yourself. To stop this, see [Stop the automatic start](docs/help.md#stop-the-automatic-start).
 
-Subtitles come in your chosen language. When characters speak a different language for a scene, their lines are translated in the same subtitles.
+To start and test all the apps immediately, double-click **Start.cmd**.
 
-## Optional settings
+## Configuration
 
-### Search sites
-
-Prowlarr keeps the list of search sites used to find films and series. It comes with 14 public search sites built in, so requests work straight away. They cover films and series from most countries, plus anime and Asian titles and Russian titles. Some internet providers block these sites.
-
-To change them:
-
-- **Before installing:** edit `settings\indexers.txt`.
-- **Any time after:** open **Prowlarr** (http://localhost:9696), click **Indexers**, and add or delete sites. If a new site fails its test with a Cloudflare error, type `flaresolverr` under **Tags** and save.
-
-### VPN
-
-You don't need a VPN to install or use the media server. If you want one, see [docs/vpn.md](docs/vpn.md).
-
-### More subtitles
-
-A free OpenSubtitles.com account finds more subtitles. If you skipped it during setup, see **Subtitles are missing** in [docs/help.md](docs/help.md).
-
-## Something wrong?
-
-Double-click **Start.cmd**. It starts anything that has stopped and checks every connection. Then see [docs/help.md](docs/help.md).
+| Setting | How to change it |
+| --- | --- |
+| Search sites | Open Prowlarr at `http://localhost:9696`, then click **Indexers**. To change the list before the installation, edit `settings\indexers.txt`. |
+| Subtitles | See [Subtitles are missing](docs/help.md#subtitles-are-missing-or-out-of-sync). |
+| VPN | Optional. See [Using a VPN](docs/vpn.md). |
+| Your answers from the setup page | See [Change an answer](docs/advanced.md#change-an-answer). |
 
 ## Update or repair
 
-Double-click **Install.cmd** again and click **Repair: run setup again** on the last step. It fixes anything missing and keeps your settings and files.
+1. Double-click **Install.cmd**.
+2. On the last step, click **Repair: run setup again**.
 
-## Remove
+The repair adds what is missing. It does not delete your settings or files.
 
-1. In Docker Desktop, open **Containers** and delete **media-server**. Then open **Images** and delete the three images.
-2. Uninstall Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop from **Settings > Apps**.
-3. Delete any of their shortcuts from your Startup folder (press **Win + R**, type `shell:startup`, press Enter).
-4. Turn sleep back on: open **Settings > System > Power** (**Power & battery** on a laptop), then **Screen, sleep & hibernate timeouts**, and set **When plugged in, put my device to sleep after** back to 30 minutes. On a laptop, also search Windows for **Change what closing the lid does** and set **Plugged in** back to **Sleep**.
-5. Optional:
-   - set your network back to **Public** in **Settings > Network & internet**
-   - delete the firewall rules named **Jellyfin Server (LAN)**, **Jellyfin Discovery (LAN)** and **Seerr (LAN)**
-   - delete the `.bazarr` and `.jellyseerr` folders in your user folder, and the `Sonarr`, `Radarr` and `Prowlarr` folders in `C:\ProgramData`
-   - delete the setup folder itself
+## Support
 
-Your films and series stay in your media folder.
+- Double-click **Start.cmd** first. It starts the apps and tests each connection.
+- Read the [help page](docs/help.md). It gives the solutions to common problems.
+- To report a bug or request a feature, open a [GitHub issue](https://github.com/sujay-suresh/home-media-server/issues).
+
+## Uninstall
+
+1. Open **Task Scheduler** from the Start menu. Click **Task Scheduler Library**, right-click **Home Media Server** and click **Delete**.
+2. In Docker Desktop, open **Containers** and delete **media-server**. Then open **Images** and delete the three images.
+3. In **Settings > Apps**, uninstall Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop.
+4. Press **Win + R**, type `shell:startup` and press Enter. Delete the shortcuts to these apps.
+5. In **Settings > System > Power**, set the time after which the PC sleeps. On a laptop, also search Windows for **Change what closing the lid does** and set **Plugged in** to **Sleep**.
+
+These steps are optional:
+
+- In **Settings > Network & internet**, set your network to **Public**.
+- In Windows Firewall, delete the rules **Jellyfin Server (LAN)**, **Jellyfin Discovery (LAN)** and **Seerr (LAN)**.
+- In your user folder, delete `.bazarr` and `.jellyseerr`.
+- In `%ProgramData%`, delete `Sonarr`, `Radarr` and `Prowlarr`.
+- Delete the kit folder.
+
+The uninstall does not delete your films and series.
 
 ## How it works
 
-| App | Job | Runs as |
-|---|---|---|
-| [Jellyfin](https://jellyfin.org) | Plays your films and series on any screen | Windows app |
-| [Seerr](https://github.com/seerr-team/seerr) | Where you request things | Docker |
-| [Sonarr](https://sonarr.tv) / [Radarr](https://radarr.video) | Find and organise series / films | Windows app |
-| [Prowlarr](https://prowlarr.com) | Keeps the list of search sites | Windows app |
-| [qBittorrent](https://www.qbittorrent.org) | Downloads | Windows app |
-| [Bazarr](https://www.bazarr.media) | Finds subtitles, syncs them and adds foreign-language lines | Docker |
-| [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | Gets past "checking your browser" pages on some sites | Docker |
-| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Runs the three Docker apps. Free for home use | Windows app |
+| App | Function | Runs as |
+| --- | --- | --- |
+| [Jellyfin](https://jellyfin.org) | Plays your films and series | Windows app |
+| [Seerr](https://github.com/seerr-team/seerr) | Manages requests | Docker container |
+| [Sonarr](https://sonarr.tv) | Finds, sorts and renames series | Windows app |
+| [Radarr](https://radarr.video) | Finds, sorts and renames films | Windows app |
+| [Prowlarr](https://prowlarr.com) | Manages the search sites | Windows app |
+| [qBittorrent](https://www.qbittorrent.org) | Downloads the files | Windows app |
+| [Bazarr](https://www.bazarr.media) | Manages and downloads subtitles | Docker container |
+| [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | Opens search sites that Cloudflare protects | Docker container |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Runs the containers | Windows app |
 
-All apps come from their official releases. This repository holds no programs, only the scripts and settings that connect them.
+The installer downloads each app from its official source. This repository contains only scripts and settings.
 
-| File | What it is |
-|---|---|
-| `Install.cmd` | Start here. Opens the setup page |
-| `Start.cmd` | Starts the server and checks it |
-| `setup/` | The setup page and the small PowerShell helper that serves it on this PC only (`server.ps1`) |
-| `install.ps1` | The installer the setup page runs. You don't need to open it |
-| `start.ps1` | The script behind Start.cmd |
-| `lib/apps.ps1` | Where each app lives and how to start it, shared by both scripts |
-| `docker-compose.yml` | The three Docker apps. The installer manages it |
-| `settings/` | Search sites and the rules that block fake or poor releases |
-| `bazarr/forced_guard.py` | Merges foreign-language lines into subtitles, in any language |
-| `.env` | Created by the installer: your answers and passwords. Only your Windows account and administrators can read it. Stays on your PC, never uploaded |
-| `docs/` | Help, the VPN guide, and [advanced setup](docs/advanced.md) for installing the apps yourself |
+| File | Function |
+| --- | --- |
+| `Install.cmd` | Opens the setup page |
+| `Start.cmd` | Starts and tests the apps |
+| `install.ps1` | Installs and connects the apps |
+| `start.ps1` | The script that `Start.cmd` runs |
+| `keep-running.ps1` | Opens any app that is closed. The scheduled task runs it |
+| `lib/apps.ps1` | Functions that the scripts share |
+| `setup/` | The setup page and its local web server |
+| `docker-compose.yml` | The three Docker containers |
+| `settings/` | Search sites and download rules |
+| `bazarr/forced_guard.py` | Adds translated lines to the subtitles |
+| `docs/` | Help, VPN and advanced setup |
 
-## Licence and logos
+The installer saves your answers and passwords in a file named `.env` in the kit folder. Only your Windows account and administrators can read it. Git ignores this file.
 
-The scripts and setup page are under the MIT licence (see `LICENSE`). The app logos shown in the setup page belong to their owners and are used only to show which app is which; this project is not made by or affiliated with any of them. The Pixelify Sans font is under the SIL Open Font License (`setup/web/fonts/OFL.txt`).
+## Licence
+
+- [MIT](LICENSE)
+- The Pixelify Sans font uses the [SIL Open Font License](setup/web/fonts/OFL.txt).
+- The app logos belong to their owners. This project is not affiliated with them.

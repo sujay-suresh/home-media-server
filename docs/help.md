@@ -49,6 +49,30 @@ Usernames, passwords and folders cannot contain an apostrophe ('), as it is used
 - Test from your phone's browser at the same address. If it will not load on shared Wi-Fi (a flat, student halls or a landlord's network), the network may stop devices seeing each other. This is called client or AP isolation. Ask whoever runs the Wi-Fi to turn it off, connect the PC to the router with a cable, or use your own router.
 - A laptop that went to sleep disappears from the TV. Keep it plugged in. If you unticked the sleep option during setup: in the setup folder, right-click `.env`, choose **Open with > Notepad**, delete the `KEEP_AWAKE` line, save, then double-click **Install.cmd** and click **Repair: run setup again**.
 
+## Automatic start
+
+### An app does not open again after it closes
+
+The scheduled task **Home Media Server** checks the apps every 5 minutes while you are signed in.
+
+1. Wait 5 minutes.
+2. If the app is still closed, open `keep-running.log` in the setup folder. It shows each app that the task tried to start.
+3. If you moved the setup folder, double-click **Install.cmd** in its new location and click **Repair: run setup again**.
+
+The task opens apps that are closed. It does not restart an app that is open but does not respond. For that, double-click **Start.cmd**.
+
+### Stop the automatic start
+
+To stop it for a short time, open **Task Scheduler**, click **Task Scheduler Library**, right-click **Home Media Server** and click **Disable**. Click **Enable** to start it again.
+
+To stop it permanently, delete the task. Then open `.env` in Notepad, change the `KEEP_RUNNING` line to `KEEP_RUNNING='no'` and save, so that a repair does not add it again.
+
+Apps that run as Windows services, or that have a shortcut in your Startup folder, still start with Windows.
+
+### Docker Desktop opens its window at each start
+
+In Docker Desktop, open **Settings > General** and clear **Open Docker Dashboard when Docker Desktop starts**.
+
 ## Requests and downloads
 
 ### I requested something and nothing happened

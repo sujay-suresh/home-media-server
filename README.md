@@ -4,6 +4,8 @@ Home Media Server is a setup kit for [Jellyfin](https://jellyfin.org) on Windows
 
 You request a film or series from your phone or PC. The apps download it, get the subtitles and add it to your library. You watch it in Jellyfin on your TV, phone or tablet.
 
+**[Download the ZIP](https://github.com/sujay-suresh/home-media-server/archive/refs/heads/main.zip)**, then follow the [installation steps](#installation). You do not need a GitHub account.
+
 ## Features
 
 - Installs and connects all the apps from one setup page.
@@ -25,7 +27,7 @@ You request a film or series from your phone or PC. The apps download it, get th
 
 ### 1. Download the kit
 
-1. On this page, click **Code**, then click **Download ZIP**.
+1. Click [Download the ZIP](https://github.com/sujay-suresh/home-media-server/archive/refs/heads/main.zip). Your browser saves the file `home-media-server-main.zip`.
 2. Open your **Downloads** folder.
 3. Right-click the ZIP file and click **Properties**.
 4. Select **Unblock**, then click **OK**.
@@ -51,6 +53,16 @@ The kit is now in `C:\home-media-server-main`.
 2. Open Docker Desktop and accept the agreement.
 3. Wait until Docker Desktop shows **Engine running**.
 4. On the setup page, click **Finish setup**.
+
+### Install with Git
+
+If you use Git, clone the repository instead of downloading the ZIP:
+
+```powershell
+git clone https://github.com/sujay-suresh/home-media-server.git C:\home-media-server-main
+```
+
+Then continue from [Run the installer](#2-run-the-installer).
 
 To install the apps yourself or use PowerShell, see [Advanced setup](docs/advanced.md).
 
@@ -111,10 +123,24 @@ To start and test all the apps immediately, double-click **Start.cmd**.
 
 ## Update or repair
 
+### Repair the setup
+
 1. Double-click **Install.cmd**.
 2. On the last step, click **Repair: run setup again**.
 
 The repair adds what is missing. It does not delete your settings or files.
+
+### Get a newer version of the kit
+
+1. If you changed `settings\indexers.txt`, make a copy of it. The new version replaces this file.
+2. [Download the ZIP](https://github.com/sujay-suresh/home-media-server/archive/refs/heads/main.zip) again.
+3. Unblock the ZIP file and extract it to `C:\`, as in [Download the kit](#1-download-the-kit).
+4. When Windows asks, click **Replace the files in the destination**.
+5. Repair the setup, as shown above.
+
+Your answers and passwords stay in the folder, because the ZIP file does not contain `.env`. If you use Git, run `git pull` instead of steps 2 to 4.
+
+This updates the kit only. It does not update the apps.
 
 ## Support
 

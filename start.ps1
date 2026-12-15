@@ -37,7 +37,7 @@ foreach ($app in $WindowsApps) {
         Stop-Process -Name $process -Force
         Start-Sleep 3
     }
-    Start-App $app $exe
+    Start-App $app $exe -NoStartupShortcut
 }
 
 $docker = Get-DockerExe

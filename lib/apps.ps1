@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Shared by install.ps1, start.ps1 and keep-running.ps1: where each Windows app lives and how to start it.
+    Shared by install.ps1, start.ps1 and stop.ps1: where each Windows app lives and how to start it.
 #>
 
 $WindowsApps = @(
@@ -17,7 +17,8 @@ $WindowsApps = @(
 )
 
 $DockerDesktopExe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-$KeepRunningTask = 'Home Media Server'
+# Older versions of the kit made this scheduled task to reopen closed apps every 5 minutes.
+$OldKeepRunningTask = 'Home Media Server'
 
 function Get-WindowsApp($Name) { $WindowsApps | Where-Object { $_.Name -eq $Name } }
 
@@ -70,13 +71,14 @@ function Get-AppTarget($App, $Exe) {
     return $Exe
 }
 
-function Start-App($App, $Exe) {
+function Start-App($App, $Exe, [switch]$NoStartupShortcut) {
     <#
     .SYNOPSIS
         Starts an app as its Windows service if it has one that works, otherwise as a tray app that also runs at sign-in.
     .DESCRIPTION
         Starting a stopped service needs administrator rights. Without them, or if the service
         will not start, the app runs as a tray app instead.
+        -NoStartupShortcut starts the tray app for now only, without adding it to the Startup folder.
     #>
     $svc = if ($App.Service) { Get-Service $App.Service -ErrorAction SilentlyContinue }
     if ($svc -and $svc.Status -eq 'Running') { return }
@@ -89,7 +91,7 @@ function Start-App($App, $Exe) {
         # Through Explorer the app runs as the signed-in user, not as administrator.
         if ($App.TrayArgs) { Start-Process $target $App.TrayArgs } else { Start-Process explorer.exe "`"$target`"" }
     }
-    Add-StartupShortcut $App.Name $target $App.TrayArgs
+    if (-not $NoStartupShortcut) { Add-StartupShortcut $App.Name $target $App.TrayArgs }
 }
 
 function Wait-Url($Url, $Seconds = 180) {
@@ -118,26 +120,42 @@ function Get-LanAddress {
         Select-Object -First 1).IPv4Address.IPAddress
 }
 
-function Register-KeepRunning($Script) {
+function Set-StartAtSignIn([bool]$On) {
     <#
     .SYNOPSIS
-        Creates the scheduled task that runs keep-running.ps1 at sign-in and every 5 minutes.
+        Makes the apps start once when you sign in, or only when you run Start.cmd.
     .DESCRIPTION
-        The task belongs to whoever is signed in at the screen, even when setup runs as another
-        administrator, and runs without administrator rights. Needs administrator rights to create.
+        Windows services are set to Automatic or Manual. Apps without a working service get or lose
+        a shortcut in the Startup folder. Docker Desktop's own sign-in setting follows the same choice,
+        and the containers start with Docker Desktop. Nothing reopens an app that you close.
+        Also deletes the scheduled task that older versions used. Needs administrator rights.
     #>
-    $account = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
-    if (-not $account) { $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name }
-    # conhost --headless stops a window flashing up at each run.
-    $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
-        -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$Script`""
-    $triggers = (New-ScheduledTaskTrigger -AtLogOn -User $account),
-        (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5))
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
-        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-    $who = New-ScheduledTaskPrincipal -UserId $account -LogonType Interactive -RunLevel Limited
-    $null = Register-ScheduledTask -TaskName $KeepRunningTask -Action $action -Trigger $triggers -Settings $settings `
-        -Principal $who -Description 'Starts any media server app that has closed.' -Force -ErrorAction Stop
+    Unregister-ScheduledTask -TaskName $OldKeepRunningTask -Confirm:$false -ErrorAction SilentlyContinue
+    $startup = [Environment]::GetFolderPath('Startup')
+    foreach ($app in $WindowsApps) {
+        if (-not $On) { Remove-Item (Join-Path $startup "$($app.Name).lnk") -ErrorAction SilentlyContinue }
+        $svc = if ($app.Service) { Get-Service $app.Service -ErrorAction SilentlyContinue }
+        if ($svc -and $svc.StartType -ne 'Disabled') {
+            Set-Service $app.Service -StartupType $(if ($On) { 'Automatic' } else { 'Manual' })
+            continue
+        }
+        $exe = Find-AppExe $app
+        if ($On -and $exe) { Add-StartupShortcut $app.Name (Get-AppTarget $app $exe) $app.TrayArgs }
+    }
+    Set-DockerStartAtSignIn $On
+}
+
+function Set-DockerStartAtSignIn([bool]$On) {
+    <# Turns Docker Desktop's "Start Docker Desktop when you sign in" setting on or off. #>
+    $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    if ($On -and (Test-Path $DockerDesktopExe)) { Set-ItemProperty $run -Name 'Docker Desktop' -Value $DockerDesktopExe }
+    if (-not $On) { Remove-ItemProperty $run -Name 'Docker Desktop' -ErrorAction SilentlyContinue }
+    $settingsFile = Join-Path $env:APPDATA 'Docker\settings-store.json'
+    if (-not (Test-Path $settingsFile)) { return }
+    $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
+    $settings | Add-Member -NotePropertyName AutoStart -NotePropertyValue $On -Force
+    # Docker Desktop cannot read the file if it starts with a byte order mark.
+    [IO.File]::WriteAllText($settingsFile, ($settings | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
 }
 
 function Protect-PrivateFile($Path) {

@@ -263,7 +263,7 @@ function fillDetails() {
   $('#SUBTITLE_LANGUAGE').value = a.SUBTITLE_LANGUAGE || 'en';
   $('#OPENSUBTITLES_USER').value = a.OPENSUBTITLES_USER || '';
   $('#KEEP_AWAKE').checked = a.KEEP_AWAKE !== 'no';
-  $('#KEEP_RUNNING').checked = a.KEEP_RUNNING !== 'no';
+  $('#START_AT_SIGNIN').checked = a.START_AT_SIGNIN !== 'no';
   $('#SET_PRIVATE').checked = !/^n/i.test(a.SET_PRIVATE || 'yes');
   const keep = 'Saved. Leave blank to keep it';
   $('#ADMIN_PASSWORD').placeholder = a.ADMIN_PASSWORD ? keep : '';
@@ -296,7 +296,7 @@ async function saveDetailsNow() {
     OPENSUBTITLES_USER: value('OPENSUBTITLES_USER'),
     OPENSUBTITLES_PASSWORD: $('#OPENSUBTITLES_PASSWORD').value,
     KEEP_AWAKE: $('#KEEP_AWAKE').checked ? 'yes' : 'no',
-    KEEP_RUNNING: $('#KEEP_RUNNING').checked ? 'yes' : 'no',
+    START_AT_SIGNIN: $('#START_AT_SIGNIN').checked ? 'yes' : 'no',
     SET_PRIVATE: $('#SET_PRIVATE').checked ? 'yes' : 'no',
   });
   showProblems(problems || []);

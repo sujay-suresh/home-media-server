@@ -513,23 +513,22 @@ if ($cfg.KEEP_AWAKE -eq 'yes') {
     Write-Ok 'This PC stays awake while plugged in, even with the lid closed (the screen can still turn off)'
 }
 
-# Apps that close or crash come back by themselves.
-if (-not $cfg.KEEP_RUNNING) {
-    $cfg.KEEP_RUNNING = if ((Read-Answer 'Start the apps at sign-in and reopen any that close (Y/N)' 'Y') -match '^[Yy]') { 'yes' } else { 'no' }
+# The apps start once at sign-in, or only from Start.cmd. An app that you close stays closed.
+if (-not $cfg.START_AT_SIGNIN) {
+    $cfg.START_AT_SIGNIN = if ((Read-Answer 'Start the apps when you sign in (Y/N)' 'Y') -match '^[Yy]') { 'yes' } else { 'no' }
     Save-EnvFile $cfg
 }
-if ($cfg.KEEP_RUNNING -eq 'yes') {
-    foreach ($app in $WindowsApps | Where-Object { $_.Service }) {
-        $service = Get-Service $app.Service -ErrorAction SilentlyContinue
-        if ($service -and $service.StartType -eq 'Automatic') {
-            # After a crash Windows waits 5 seconds and restarts it; from the third crash in a day, 60 seconds.
-            $null = sc.exe failure $app.Service reset= 86400 actions= restart/5000/restart/5000/restart/60000
-        }
+$startAtSignIn = $cfg.START_AT_SIGNIN -eq 'yes'
+Set-StartAtSignIn $startAtSignIn
+foreach ($app in $WindowsApps | Where-Object { $_.Service }) {
+    if (Get-Service $app.Service -ErrorAction SilentlyContinue) {
+        # After a crash Windows waits 5 seconds and restarts it; from the third crash in a day, 60 seconds.
+        # Windows does not count it as a crash when you stop the service yourself.
+        $null = sc.exe failure $app.Service reset= 86400 actions= restart/5000/restart/5000/restart/60000
     }
-    Register-KeepRunning (Join-Path $Root 'keep-running.ps1')
-    Write-Ok 'The apps start at sign-in and reopen if they close'
 }
-else { Unregister-ScheduledTask -TaskName $KeepRunningTask -Confirm:$false -ErrorAction SilentlyContinue }
+if ($startAtSignIn) { Write-Ok 'The apps start when you sign in. Stop.cmd closes them, and they stay closed' }
+else { Write-Ok 'The apps start only when you double-click Start.cmd' }
 
 # ---------------------------------------------------------------- 6. Docker apps: Seerr, Bazarr, FlareSolverr
 

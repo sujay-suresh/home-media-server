@@ -23,7 +23,7 @@ $CheckFile = Join-Path $env:TEMP 'home-media-server-check.log'
 $IdleMinutes = 2
 $script:BootTime = try { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime } catch { $null }
 
-$AnswerKeys = 'MEDIA_DIR', 'ADMIN_USER', 'ADMIN_PASSWORD', 'SUBTITLE_LANGUAGE', 'OPENSUBTITLES_USER', 'OPENSUBTITLES_PASSWORD', 'KEEP_AWAKE', 'KEEP_RUNNING', 'SET_PRIVATE'
+$AnswerKeys = 'MEDIA_DIR', 'ADMIN_USER', 'ADMIN_PASSWORD', 'SUBTITLE_LANGUAGE', 'OPENSUBTITLES_USER', 'OPENSUBTITLES_PASSWORD', 'KEEP_AWAKE', 'START_AT_SIGNIN', 'SET_PRIVATE'
 $SecretKeys = 'ADMIN_PASSWORD', 'OPENSUBTITLES_PASSWORD'
 $Types = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
     '.png' = 'image/png'; '.ttf' = 'font/ttf'; '.md' = 'text/plain; charset=utf-8'; '.txt' = 'text/plain; charset=utf-8' }

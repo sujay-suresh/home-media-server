@@ -71,14 +71,14 @@ function Get-AppTarget($App, $Exe) {
     return $Exe
 }
 
-function Start-App($App, $Exe, [switch]$NoStartupShortcut) {
+function Start-App($App, $Exe) {
     <#
     .SYNOPSIS
-        Starts an app as its Windows service if it has one that works, otherwise as a tray app that also runs at sign-in.
+        Starts an app as its Windows service if it has one that works, otherwise as a tray app.
     .DESCRIPTION
         Starting a stopped service needs administrator rights. Without them, or if the service
-        will not start, the app runs as a tray app instead.
-        -NoStartupShortcut starts the tray app for now only, without adding it to the Startup folder.
+        will not start, the app runs as a tray app instead. This does not make the app start at
+        sign-in: only Set-StartAtSignIn does that.
     #>
     $svc = if ($App.Service) { Get-Service $App.Service -ErrorAction SilentlyContinue }
     if ($svc -and $svc.Status -eq 'Running') { return }
@@ -91,7 +91,6 @@ function Start-App($App, $Exe, [switch]$NoStartupShortcut) {
         # Through Explorer the app runs as the signed-in user, not as administrator.
         if ($App.TrayArgs) { Start-Process $target $App.TrayArgs } else { Start-Process explorer.exe "`"$target`"" }
     }
-    if (-not $NoStartupShortcut) { Add-StartupShortcut $App.Name $target $App.TrayArgs }
 }
 
 function Wait-Url($Url, $Seconds = 180) {
@@ -128,9 +127,10 @@ function Set-StartAtSignIn([bool]$On) {
         Windows services are set to Automatic or Manual. Apps without a working service get or lose
         a shortcut in the Startup folder. Docker Desktop's own sign-in setting follows the same choice,
         and the containers start with Docker Desktop. Nothing reopens an app that you close.
-        Also deletes the scheduled task that older versions used. Needs administrator rights.
+        Also deletes the scheduled task and log file that older versions used. Needs administrator rights.
     #>
     Unregister-ScheduledTask -TaskName $OldKeepRunningTask -Confirm:$false -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path (Split-Path $PSScriptRoot) 'keep-running.log') -ErrorAction SilentlyContinue
     $startup = [Environment]::GetFolderPath('Startup')
     foreach ($app in $WindowsApps) {
         if (-not $On) { Remove-Item (Join-Path $startup "$($app.Name).lnk") -ErrorAction SilentlyContinue }

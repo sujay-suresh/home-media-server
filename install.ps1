@@ -279,7 +279,7 @@ if (-not $qbReady) {
 }
 Start-App (Get-WindowsApp 'qBittorrent') $exe.qBittorrent
 if (-not (Wait-Url 'http://127.0.0.1:8080')) { Stop-Install 'qBittorrent did not start its web page. Open qBittorrent once, then run Install.cmd again.' }
-Write-Ok 'qBittorrent runs at sign-in and saves to Downloads'
+Write-Ok 'qBittorrent is running and saves to Downloads'
 
 # ---------------------------------------------------------------- 4. Sonarr, Radarr, Prowlarr
 

@@ -651,6 +651,7 @@ Write-Host '  Watch on this PC:          http://127.0.0.1:8096'
 if ($ip) { Write-Host "  Watch on a TV or phone:    Jellyfin app, server address http://${ip}:8096" }
 Write-Host ''
 Write-Host 'From now on, double-click Start.cmd to start everything and check it is working.'
+Write-Host 'Double-click Stop.cmd to close everything and free the memory.'
 Write-Host ''
 Add-ProgressLine 'DONE' "http://${ip}:8096"
 Set-Stage 'done' "http://${ip}:8096"

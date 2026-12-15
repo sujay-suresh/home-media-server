@@ -51,23 +51,20 @@ Usernames, passwords and folders cannot contain an apostrophe ('), as it is used
 
 ## Automatic start
 
-### An app does not open again after it closes
+### An app closed and did not open again
 
-The scheduled task **Home Media Server** checks the apps every 5 minutes while you are signed in.
+This is expected. Nothing reopens an app that closes. Double-click **Start.cmd**: it starts any app that is closed, restarts any app that does not respond, and tests the connections.
 
-1. Wait 5 minutes.
-2. If the app is still closed, open `keep-running.log` in the setup folder. It shows each app that the task tried to start.
-3. If you moved the setup folder, double-click **Install.cmd** in its new location and click **Repair: run setup again**.
+If an app that runs as a Windows service crashes, Windows restarts it after 5 seconds. Usually these are Jellyfin and Prowlarr.
 
-The task opens apps that are closed. It does not restart an app that is open but does not respond. For that, double-click **Start.cmd**.
+### Start the apps only when I want them
 
-### Stop the automatic start
+1. Double-click **Install.cmd** and click **Repair: run setup again**.
+2. Clear **Start the apps when I sign in** and click **Save**.
 
-To stop it for a short time, open **Task Scheduler**, click **Task Scheduler Library**, right-click **Home Media Server** and click **Disable**. Click **Enable** to start it again.
+Setup then sets the app services to **Manual**, deletes the app shortcuts from your Startup folder, and turns off **Start Docker Desktop when you sign in**. From then on, use **Start.cmd** and **Stop.cmd**. To start the apps at sign-in again, tick the box and run the repair again.
 
-To stop it permanently, delete the task. Then open `.env` in Notepad, change the `KEEP_RUNNING` line to `KEEP_RUNNING='no'` and save, so that a repair does not add it again.
-
-Apps that run as Windows services, or that have a shortcut in your Startup folder, still start with Windows.
+Versions of this kit before December 2026 added a scheduled task, **Home Media Server**, that reopened closed apps every 5 minutes. The repair deletes it.
 
 ### Docker Desktop opens its window at each start
 

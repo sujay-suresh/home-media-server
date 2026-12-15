@@ -13,7 +13,7 @@ You request a film or series from your phone or PC. The apps download it, get th
 - Automatically downloads, sorts and renames films and series.
 - Automatically downloads subtitles in your language and syncs them.
 - Adds translated subtitles for scenes in other languages, when they are available.
-- Starts the apps when you sign in, and opens them again if they close.
+- Starts the apps when you sign in, or only when you want them. One double-click closes them all and frees the memory.
 - Can be run again at any time to repair the setup.
 
 ## Prerequisites
@@ -79,7 +79,7 @@ The installer makes these changes:
 
 - It installs Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop.
 - It adds three firewall rules, so that devices on your home network can connect to Jellyfin and Seerr.
-- It adds a scheduled task that starts the apps. This is optional.
+- It makes the apps start when you sign in. This is optional.
 - It sets your home network to **Private**. This is optional.
 - It stops the PC from sleeping while it is plugged in. This is optional.
 
@@ -104,13 +104,14 @@ The last step of the setup page shows the address of your PC, for example `192.1
 
 For the list of supported devices, see [Jellyfin clients](https://jellyfin.org/downloads/clients). If your TV does not have the app, use a streaming device that does.
 
-### Automatic start
+### Start and stop
 
-Windows starts the apps when you sign in. A scheduled task named **Home Media Server** then checks them every 5 minutes and opens any app that is closed. Jellyfin can also run as a Windows service, which starts before you sign in.
+| Task | Do this |
+| --- | --- |
+| Start all the apps and test them | Double-click **Start.cmd** |
+| Close all the apps and free the memory | Double-click **Stop.cmd** |
 
-The task also opens an app that you closed yourself. To stop this, see [Stop the automatic start](docs/help.md#stop-the-automatic-start).
-
-To start and test all the apps immediately, double-click **Start.cmd**.
+If you chose **Start the apps when I sign in** during setup, Windows starts the apps once when you sign in. Apps that run as Windows services, usually Jellyfin and Prowlarr, start before you sign in. An app that you close stays closed until the next sign-in or until you run **Start.cmd**. To change this choice, see [Start the apps only when I want them](docs/help.md#start-the-apps-only-when-i-want-them).
 
 ## Configuration
 
@@ -150,7 +151,7 @@ This updates the kit only. It does not update the apps.
 
 ## Uninstall
 
-1. Open **Task Scheduler** from the Start menu. Click **Task Scheduler Library**, right-click **Home Media Server** and click **Delete**.
+1. Double-click **Stop.cmd**.
 2. In Docker Desktop, open **Containers** and delete **media-server**. Then open **Images** and delete the three images.
 3. In **Settings > Apps**, uninstall Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent and Docker Desktop.
 4. Press **Win + R**, type `shell:startup` and press Enter. Delete the shortcuts to these apps.
@@ -187,8 +188,9 @@ The installer downloads each app from its official source. This repository conta
 | `Install.cmd` | Opens the setup page |
 | `Start.cmd` | Starts and tests the apps |
 | `install.ps1` | Installs and connects the apps |
+| `Stop.cmd` | Closes the apps and frees the memory |
 | `start.ps1` | The script that `Start.cmd` runs |
-| `keep-running.ps1` | Opens any app that is closed. The scheduled task runs it |
+| `stop.ps1` | The script that `Stop.cmd` runs |
 | `lib/apps.ps1` | Functions that the scripts share |
 | `setup/` | The setup page and its local web server |
 | `docker-compose.yml` | The three Docker containers |
